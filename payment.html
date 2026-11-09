@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran & Konfirmasi - EcoCamp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>.glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }</style>
+</head>
+<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="index.html" class="text-2xl font-bold text-amber-400 flex items-center gap-2">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                EcoCamp
+            </a>
+            <span class="text-stone-400 text-sm">Pembayaran Aman</span>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-24 max-w-5xl mx-auto px-6">
+        <div class="mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-2">Konfirmasi & Pembayaran</h1>
+            <p class="text-stone-400 text-sm">Tinjau kembali rincian pemesanan Anda sebelum melanjutkan proses transaksi.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left: Order Summary & Payment Methods -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Rincian Pesanan -->
+                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl">
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <span class="text-amber-400">🏕️</span> Rincian Pemesanan Spot
+                    </h2>
+                    <div id="booking-summary" class="space-y-3 text-sm"></div>
+                </div>
+
+                <!-- Add-on Items if any -->
+                <div id="addons-section" class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl hidden">
+                    <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                        <span class="text-amber-400">🎒</span> Perlengkapan Tambahan (Add-on)
+                    </h2>
+                    <div id="addons-summary" class="space-y-2.5 text-sm divide-y divide-stone-800/80"></div>
+                </div>
+
+                <!-- Metode Pembayaran -->
+                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl">
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <span class="text-amber-400">💳</span> Pilih Metode Pembayaran
+                    </h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-stone-800 cursor-pointer hover:border-amber-500/50 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5">
+                            <input type="radio" name="payment" value="qris" class="w-4 h-4 text-amber-500 accent-amber-500" checked>
+                            <div class="flex-1">
+                                <div class="font-bold text-white text-sm">QRIS (Scan Otomatis & Instan)</div>
+                                <div class="text-xs text-stone-400">Bisa di-scan menggunakan GoPay, OVO, Dana, BCA Mobile, dll.</div>
+                            </div>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Instan</span>
+                        </label>
+
+                        <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-stone-800 cursor-pointer hover:border-amber-500/50 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5">
+                            <input type="radio" name="payment" value="bank" class="w-4 h-4 text-amber-500 accent-amber-500">
+                            <div class="flex-1">
+                                <div class="font-bold text-white text-sm">Transfer Virtual Account (Bank)</div>
+                                <div class="text-xs text-stone-400">BCA, Mandiri, BRI, BNI (Konfirmasi Otomatis)</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-stone-800 cursor-pointer hover:border-amber-500/50 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5">
+                            <input type="radio" name="payment" value="ewallet" class="w-4 h-4 text-amber-500 accent-amber-500">
+                            <div class="flex-1">
+                                <div class="font-bold text-white text-sm">E-Wallet Direct</div>
+                                <div class="text-xs text-stone-400">GoPay, ShopeePay, DANA, OVO</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Billing Breakdown & Checkout Action -->
+            <div class="lg:col-span-5">
+                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 sticky top-28 shadow-xl space-y-6">
+                    <h3 class="text-lg font-bold text-white border-b border-stone-800 pb-3">Ringkasan Biaya</h3>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between text-stone-400">
+                            <span>Sewa Lahan / Spot (<span id="summary-nights">0</span> malam):</span>
+                            <span id="subtotal-campsite" class="text-white font-medium">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-stone-400">
+                            <span>Sewa Perlengkapan:</span>
+                            <span id="subtotal-addons" class="text-white font-medium">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-stone-400">
+                            <span>Biaya Layanan & Pemeliharaan:</span>
+                            <span class="text-white font-medium">Rp 5.000</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-stone-800 flex justify-between items-baseline">
+                        <span class="font-bold text-white text-base">Total Tagihan:</span>
+                        <span id="grand-total" class="text-2xl font-extrabold text-amber-400">Rp 0</span>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-stone-950 border border-stone-800/80 text-xs text-stone-400 space-y-1">
+                        <p class="font-semibold text-stone-300">🛡️ Jaminan EcoCamp Resmi</p>
+                        <p>Tiket langsung dikonfirmasi dengan struk digital berkode booking unik.</p>
+                    </div>
+
+                    <button type="button" onclick="confirmPayment()" class="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-400 font-extrabold text-stone-950 transition-all shadow-lg shadow-amber-950/40 hover:scale-[1.02] active:scale-[0.98] text-center cursor-pointer">
+                        Bayar Sekarang & Konfirmasi
+                    </button>
+
+                    <div class="text-center">
+                        <a href="campsites.html" class="text-xs text-stone-500 hover:text-stone-400 transition-colors">&larr; Batal dan cari lokasi lain</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        const user = getCurrentUser();
+        if (!user) {
+            alert('Silakan login terlebih dahulu.');
+            window.location.href = 'login.html';
+        }
+
+        const booking = JSON.parse(localStorage.getItem('pendingBooking'));
+        if (!booking) {
+            alert('Data pemesanan tidak ditemukan atau telah kedaluwarsa.');
+            window.location.href = 'campsites.html';
+        }
+
+        // Render spot summary
+        const summary = document.getElementById('booking-summary');
+        summary.innerHTML = `
+            <div class="flex justify-between"><span class="text-stone-400">Nama Spot:</span><span class="font-semibold text-white">${booking.campsite}</span></div>
+            <div class="flex justify-between"><span class="text-stone-400">Lokasi:</span><span class="text-stone-300">${booking.location}</span></div>
+            <div class="flex justify-between"><span class="text-stone-400">Check-in:</span><span class="text-white">${new Date(booking.checkIn).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+            <div class="flex justify-between"><span class="text-stone-400">Check-out:</span><span class="text-white">${new Date(booking.checkOut).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+            <div class="flex justify-between"><span class="text-stone-400">Durasi:</span><span class="text-white font-medium">${booking.nights} malam</span></div>
+            <div class="flex justify-between"><span class="text-stone-400">Tarif Spot per Malam:</span><span class="text-white">${formatIDR(booking.pricePerNight)}</span></div>
+        `;
+
+        // Render addons if any
+        const addOnsSection = document.getElementById('addons-section');
+        const addOnsSummary = document.getElementById('addons-summary');
+        if (booking.addOns && booking.addOns.length > 0) {
+            addOnsSection.classList.remove('hidden');
+            addOnsSummary.innerHTML = booking.addOns.map(a => `
+                <div class="pt-2 flex justify-between items-center text-xs">
+                    <div>
+                        <span class="font-medium text-white">${a.name}</span>
+                        <span class="text-stone-400"> (${a.qty} × ${formatIDR(a.price)})</span>
+                    </div>
+                    <span class="font-bold text-amber-400">${formatIDR(a.subtotal)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Totals
+        const adminFee = 5000;
+        const subtotalCampsite = booking.subtotalCampsite || (booking.nights * booking.pricePerNight);
+        const subtotalAddOns = booking.subtotalAddOns || 0;
+        const grandTotal = subtotalCampsite + subtotalAddOns + adminFee;
+
+        document.getElementById('summary-nights').innerText = booking.nights;
+        document.getElementById('subtotal-campsite').innerText = formatIDR(subtotalCampsite);
+        document.getElementById('subtotal-addons').innerText = formatIDR(subtotalAddOns);
+        document.getElementById('grand-total').innerText = formatIDR(grandTotal);
+
+        function confirmPayment() {
+            const methodInput = document.querySelector('input[name="payment"]:checked');
+            const method = methodInput ? methodInput.value : 'qris';
+            
+            const randomCode = 'ECO-' + Math.floor(10000 + Math.random() * 90000);
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+            const newBooking = {
+                id: Date.now(),
+                bookingCode: randomCode,
+                userId: user.id,
+                userName: user.name,
+                campsiteId: booking.campsiteId,
+                campsite: booking.campsite,
+                location: booking.location,
+                category: booking.category || 'pitch',
+                image: booking.image || '',
+                checkIn: booking.checkIn,
+                checkOut: booking.checkOut,
+                nights: booking.nights,
+                pricePerNight: booking.pricePerNight,
+                addOns: booking.addOns || [],
+                subtotalCampsite: subtotalCampsite,
+                subtotalAddOns: subtotalAddOns,
+                adminFee: adminFee,
+                total: grandTotal,
+                paymentMethod: method,
+                status: 'Confirmed',
+                paidAt: new Date().toISOString()
+            };
+
+            bookings.unshift(newBooking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            localStorage.setItem('lastReceipt', JSON.stringify(newBooking));
+            localStorage.removeItem('pendingBooking');
+
+            window.location.href = 'receipt.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - EcoCamp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>.glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }</style>
+</head>
+<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="index.html" class="text-2xl font-bold text-amber-400 flex items-center gap-2">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                EcoCamp <span class="text-xs bg-amber-500/10 text-amber-400 px-2.5 py-0.5 rounded-full border border-amber-500/30 font-semibold tracking-wider">PANEL ADMIN</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <span id="admin-name" class="text-stone-300 font-medium text-sm hidden sm:inline-block"></span>
+                <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-500/10 text-red-400 text-sm font-semibold border border-red-500/20 hover:bg-red-500/20 transition-all cursor-pointer">Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-24 max-w-7xl mx-auto px-6 space-y-10">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 shadow-xl">
+                <h3 class="text-stone-400 text-xs font-semibold uppercase tracking-wider">Total Pendapatan (Aktif)</h3>
+                <p id="stat-revenue" class="text-3xl font-extrabold text-amber-400 mt-2">Rp 0</p>
+                <span class="text-stone-500 text-xs mt-1 block">Pesanan terkonfirmasi (non-refund)</span>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 shadow-xl">
+                <h3 class="text-stone-400 text-xs font-semibold uppercase tracking-wider">Total Booking Masuk</h3>
+                <p id="stat-bookings" class="text-3xl font-extrabold text-white mt-2">0</p>
+                <span id="stat-bookings-active" class="text-stone-500 text-xs mt-1 block">0 aktif</span>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 shadow-xl">
+                <h3 class="text-stone-400 text-xs font-semibold uppercase tracking-wider">Katalog Spot Terdaftar</h3>
+                <p id="stat-campsites" class="text-3xl font-extrabold text-white mt-2">0</p>
+                <span class="text-stone-500 text-xs mt-1 block">Kavling, Glamping & Campervan</span>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <!-- Left: Add New Campsite Form -->
+            <div class="lg:col-span-5 bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl h-fit">
+                <h2 class="text-xl font-bold text-white mb-1">Tambah Lokasi Camping Baru</h2>
+                <p class="text-xs text-stone-400 mb-6">Tambahkan kavling perkemahan atau glamping baru ke katalog EcoCamp.</p>
+
+                <form id="add-camp-form" class="space-y-4 text-xs sm:text-sm">
+                    <div>
+                        <label class="block text-stone-300 font-medium mb-1.5">Nama Lokasi Spot</label>
+                        <input type="text" id="camp-title" required placeholder="Contoh: Kawah Putih Riverside Camp" class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white transition-all">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-stone-300 font-medium mb-1.5">Kategori</label>
+                            <select id="camp-category" class="w-full px-3 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white cursor-pointer">
+                                <option value="pitch">🏕️ Kavling Tenda (Pitch)</option>
+                                <option value="glamping">✨ Glamping Mewah</option>
+                                <option value="campervan">🚐 Campervan Spot</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-stone-300 font-medium mb-1.5">Kuota / Hari</label>
+                            <input type="number" id="camp-capacity" required min="1" max="50" value="8" class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white transition-all">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-stone-300 font-medium mb-1.5">Tarif per Malam (Rp)</label>
+                            <input type="number" id="camp-price" required min="10000" step="5000" placeholder="150000" class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-stone-300 font-medium mb-1.5">Wilayah / Daerah</label>
+                            <input type="text" id="camp-location" required placeholder="Ciwidey, Bandung" class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-stone-300 font-medium mb-1.5">URL Foto Gambar (Unsplash)</label>
+                        <input type="url" id="camp-image" required value="https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80" class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white text-xs transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-stone-300 font-medium mb-1.5">Daftar Fasilitas (Pisahkan Koma)</label>
+                        <input type="text" id="camp-facilities" value="Toilet Bersih, Listrik 220V, Akses Air Bersih, Spot Api Unggun" class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white text-xs transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-stone-300 font-medium mb-1.5">Deskripsi Singkat</label>
+                        <textarea id="camp-desc" required rows="3" placeholder="Jelaskan keunggulan dan panorama pemandangan spot ini..." class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white text-xs transition-all"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-extrabold text-stone-950 transition-all shadow-lg shadow-amber-950/40 text-sm cursor-pointer">
+                        + Simpan ke Katalog
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Bookings Table & Campsite Directory -->
+            <div class="lg:col-span-7 space-y-8">
+                <!-- Bookings Table -->
+                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-white">Daftar Transaksi Masuk</h2>
+                        <span class="text-xs text-stone-400">Kelola status pesanan & pembatalan</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-stone-300">
+                            <thead class="text-[11px] uppercase bg-stone-950 text-stone-400 border-b border-stone-800">
+                                <tr>
+                                    <th class="px-4 py-3">Booking ID & Tamu</th>
+                                    <th class="px-4 py-3">Spot & Jadwal</th>
+                                    <th class="px-4 py-3">Total Tagihan</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-tbody" class="divide-y divide-stone-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Campsite Directory -->
+                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-white">Kelola Spot Aktif</h2>
+                        <span class="text-xs text-stone-400">Total spot di platform</span>
+                    </div>
+                    <div id="campsites-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        const user = requireAuth('admin');
+        if (user) {
+            document.getElementById('admin-name').innerText = `Admin: ${user.name}`;
+            renderAdminDashboard();
+        }
+
+        function renderAdminDashboard() {
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+            // Stats
+            document.getElementById('stat-campsites').innerText = campsites.length;
+            document.getElementById('stat-bookings').innerText = bookings.length;
+
+            const activeBookings = bookings.filter(b => b.status !== 'Canceled');
+            document.getElementById('stat-bookings-active').innerText = `${activeBookings.length} pesanan aktif`;
+
+            const totalRev = activeBookings.reduce((sum, b) => sum + (b.total || 0), 0);
+            document.getElementById('stat-revenue').innerText = formatIDR(totalRev);
+
+            // Table Bookings
+            const tbody = document.getElementById('bookings-tbody');
+            if (bookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-stone-500">Belum ada transaksi pemesanan tercatat.</td></tr>`;
+            } else {
+                tbody.innerHTML = bookings.map(b => {
+                    const isCanceled = b.status === 'Canceled';
+                    const code = b.bookingCode || ('#ECO-' + b.id.toString().slice(-5));
+                    const statusClass = isCanceled
+                        ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                        : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+
+                    return `
+                        <tr class="hover:bg-stone-950/40 transition-colors">
+                            <td class="px-4 py-3">
+                                <span class="font-mono text-amber-400 block">${code}</span>
+                                <span class="font-bold text-white">${b.userName || 'Tamu'}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="text-white font-medium block">${b.campsite}</span>
+                                <span class="text-stone-400 text-[11px]">${b.checkIn} s/d ${b.checkOut} (${b.nights} mlm)</span>
+                            </td>
+                            <td class="px-4 py-3 font-bold text-amber-400">${formatIDR(b.total)}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusClass}">${b.status}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right space-x-2">
+                                ${!isCanceled ? `
+                                    <button onclick="toggleBookingStatus(${b.id}, 'Canceled')" class="text-xs text-red-400 hover:text-red-300 font-semibold cursor-pointer">Batalkan</button>
+                                ` : `
+                                    <button onclick="toggleBookingStatus(${b.id}, 'Confirmed')" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer">Pulihkan</button>
+                                `}
+                                <button onclick="deleteBookingPermanent(${b.id})" class="text-xs text-stone-500 hover:text-stone-300 cursor-pointer">Hapus</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Campsites List
+            const list = document.getElementById('campsites-list');
+            list.innerHTML = campsites.map(c => `
+                <div class="flex items-center justify-between p-3.5 bg-stone-950 rounded-2xl border border-stone-800 hover:border-stone-700 transition-all">
+                    <div class="flex items-center gap-3">
+                        <img src="${c.image}" class="w-12 h-12 object-cover rounded-xl border border-stone-800">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-bold text-white text-sm">${c.title}</h4>
+                                <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-stone-800 text-stone-300 border border-stone-700">${c.category || 'pitch'}</span>
+                            </div>
+                            <p class="text-stone-400 text-xs mt-0.5">${c.location} • <span class="text-amber-400 font-semibold">${formatIDR(c.price)}</span>/mlm • Kuota: ${c.capacityPerDay || 8}/hari</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteCampsite(${c.id})" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-all cursor-pointer">Hapus</button>
+                </div>
+            `).join('');
+        }
+
+        // Form Submit
+        document.getElementById('add-camp-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            
+            const rawFacilities = document.getElementById('camp-facilities').value;
+            const facilitiesArray = rawFacilities.split(',').map(s => s.trim()).filter(Boolean);
+
+            const newCamp = {
+                id: Date.now(),
+                title: document.getElementById('camp-title').value,
+                category: document.getElementById('camp-category').value,
+                location: document.getElementById('camp-location').value,
+                price: parseInt(document.getElementById('camp-price').value),
+                capacityPerDay: parseInt(document.getElementById('camp-capacity').value) || 8,
+                image: document.getElementById('camp-image').value,
+                facilities: facilitiesArray.length > 0 ? facilitiesArray : ["Toilet Bersih", "Listrik 220V", "Akses Air Bersih"],
+                desc: document.getElementById('camp-desc').value,
+                rating: 4.8,
+                reviewsCount: 1
+            };
+
+            campsites.unshift(newCamp);
+            localStorage.setItem('campsites', JSON.stringify(campsites));
+            document.getElementById('add-camp-form').reset();
+            renderAdminDashboard();
+            alert('Spot camping baru berhasil ditambahkan ke katalog!');
+        });
+
+        window.toggleBookingStatus = function(id, newStatus) {
+            let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const idx = bookings.findIndex(b => b.id === id);
+            if (idx !== -1) {
+                bookings[idx].status = newStatus;
+                localStorage.setItem('bookings', JSON.stringify(bookings));
+                renderAdminDashboard();
+            }
+        };
+
+        window.deleteBookingPermanent = function(id) {
+            if (!confirm('Hapus permanen transaksi ini?')) return;
+            let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            bookings = bookings.filter(b => b.id !== id);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            renderAdminDashboard();
+        };
+
+        window.deleteCampsite = function(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus spot ini dari katalog?')) return;
+            let campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            campsites = campsites.filter(c => c.id !== id);
+            localStorage.setItem('campsites', JSON.stringify(campsites));
+            renderAdminDashboard();
+        };
+    </script>
+</body>
+</html>

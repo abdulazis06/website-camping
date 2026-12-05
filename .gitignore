@@ -2,4 +2,22 @@ node_modules/
 .DS_Store
 *.log
 *.sqlite
+*.sqlite3
+*.db
 .vscode/
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+*credentials*.json
+
+# Local UI references & recordings
+Exploring VisionOS Design - Daniel Ike.jpg
+ripiew background.mp4
+.playwright-cli/

@@ -3,152 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Struk Pemesanan Resmi - EcoCamp</title>
+    <meta name="color-scheme" content="light">
+    <title>Struk Pemesanan - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="theme.css">
     <style>
-        .glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }
         @media print {
             body { background: white !important; color: black !important; }
             nav, .no-print { display: none !important; }
             .receipt-card { border: 1px solid #ccc !important; box-shadow: none !important; background: white !important; color: black !important; }
             .receipt-card * { color: black !important; }
-            .badge-print { border: 1px solid black !important; }
         }
     </style>
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+<body class="antialiased selection:bg-[#144533] selection:text-white">
 
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60 no-print">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="index.html" class="text-2xl font-bold text-amber-400 flex items-center gap-2">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav no-print">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
                 EcoCamp
             </a>
-            <span class="text-stone-400 text-sm">Bukti Pembayaran Resmi</span>
+            <span class="text-[#66756e] text-sm">Bukti pembayaran</span>
         </div>
     </nav>
 
-    <main class="pt-32 pb-24 max-w-2xl mx-auto px-6">
+    <main class="pt-24 pb-20 max-w-2xl mx-auto px-6 sm:px-8 ec-enter">
         <!-- Success Banner -->
-        <div class="mb-8 p-6 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-center no-print shadow-xl">
-            <div class="w-14 h-14 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl font-bold mx-auto mb-3 border border-amber-500/40">✓</div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-1">Transaksi Berhasil Dikonfirmasi!</h1>
-            <p class="text-stone-300 text-sm">Slot camping Anda telah resmi tercatat di sistem EcoCamp.</p>
+        <div class="mb-6 p-6 ec-card text-center no-print">
+            <div class="w-11 h-11 rounded-full bg-[#ecfdf3] text-[#15803d] flex items-center justify-center mx-auto mb-3 border border-[#bbf7d0]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-[#141c19] mb-1">Transaksi terkonfirmasi</h1>
+            <p class="text-[#43514a] text-sm">Slot camping Anda telah tercatat di sistem EcoCamp.</p>
         </div>
 
         <!-- Receipt Card -->
-        <div class="receipt-card bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
-            <!-- Header Brand -->
-            <div class="text-center pb-6 border-b border-stone-800">
-                <div class="text-amber-400 text-3xl font-extrabold tracking-wider">EcoCamp</div>
-                <p class="text-xs uppercase tracking-widest text-stone-400 mt-1">Official Digital Booking Receipt</p>
-                <div class="mt-4 inline-block px-4 py-1.5 rounded-full bg-stone-950 border border-stone-800 text-xs font-mono text-amber-400">
-                    KODE BOOKING: <span id="receipt-booking-code" class="font-bold"></span>
+        <div class="receipt-card ec-card p-6 sm:p-8 space-y-6">
+            <div class="text-center pb-6 border-b border-[#14221c]/10">
+                <div class="text-[#141c19] text-2xl font-bold">EcoCamp</div>
+                <p class="text-xs text-[#66756e] mt-1">Struk pemesanan digital resmi</p>
+                <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#f4f7f5] border border-[#14221c]/10 text-xs font-mono tabular-nums text-[#43514a]">
+                    <span>Kode booking:</span>
+                    <span id="receipt-booking-code" class="font-bold text-[#144533]"></span>
                 </div>
             </div>
 
-            <!-- Meta: Pemesan & Tanggal -->
-            <div class="grid grid-cols-2 gap-4 text-xs sm:text-sm pb-6 border-b border-stone-800">
+            <div class="grid grid-cols-2 gap-4 text-xs sm:text-sm pb-6 border-b border-[#14221c]/10">
                 <div>
-                    <span class="text-stone-500 block">Nama Pemesan</span>
-                    <span id="receipt-name" class="font-bold text-white"></span>
+                    <span class="text-[#66756e] block mb-0.5">Nama pemesan</span>
+                    <span id="receipt-name" class="font-semibold text-[#141c19]"></span>
                 </div>
                 <div class="text-right">
-                    <span class="text-stone-500 block">Waktu Transaksi</span>
-                    <span id="receipt-date" class="font-bold text-stone-200"></span>
+                    <span class="text-[#66756e] block mb-0.5">Waktu transaksi</span>
+                    <span id="receipt-date" class="font-semibold text-[#141c19] tabular-nums"></span>
                 </div>
             </div>
 
-            <!-- Camping Details -->
-            <div class="space-y-3 text-xs sm:text-sm pb-6 border-b border-stone-800">
-                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Detail Akomodasi</h3>
+            <div class="space-y-3 text-xs sm:text-sm pb-6 border-b border-[#14221c]/10">
+                <h2 class="text-xs font-bold text-[#144533]">Detail akomodasi</h2>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Spot Camping:</span>
-                    <span id="receipt-campsite" class="text-white font-semibold"></span>
+                    <span class="text-[#66756e]">Spot camping</span>
+                    <span id="receipt-campsite" class="text-[#141c19] font-semibold"></span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Wilayah:</span>
-                    <span id="receipt-location" class="text-stone-300"></span>
+                    <span class="text-[#66756e]">Wilayah</span>
+                    <span id="receipt-location" class="text-[#43514a]"></span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Jadwal Check-in:</span>
-                    <span id="receipt-checkin" class="text-stone-200 font-medium"></span>
+                    <span class="text-[#66756e]">Jadwal check-in</span>
+                    <span id="receipt-checkin" class="text-[#141c19] font-medium tabular-nums"></span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Jadwal Check-out:</span>
-                    <span id="receipt-checkout" class="text-stone-200 font-medium"></span>
+                    <span class="text-[#66756e]">Jadwal check-out</span>
+                    <span id="receipt-checkout" class="text-[#141c19] font-medium tabular-nums"></span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Durasi Menginap:</span>
-                    <span id="receipt-nights" class="text-stone-200 font-medium"></span>
+                    <span class="text-[#66756e]">Durasi menginap</span>
+                    <span id="receipt-nights" class="text-[#141c19] font-medium font-mono tabular-nums"></span>
                 </div>
             </div>
 
-            <!-- Add-ons Breakdown if any -->
-            <div id="receipt-addons-container" class="space-y-3 text-xs sm:text-sm pb-6 border-b border-stone-800 hidden">
-                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Perlengkapan Sewa (Add-ons)</h3>
+            <div id="receipt-addons-container" class="space-y-3 text-xs sm:text-sm pb-6 border-b border-[#14221c]/10 hidden">
+                <h2 class="text-xs font-bold text-[#144533]">Perlengkapan sewa</h2>
                 <div id="receipt-addons-list" class="space-y-2"></div>
             </div>
 
-            <!-- Payment Financials -->
-            <div class="space-y-3 text-xs sm:text-sm pb-6 border-b border-stone-800">
-                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Rincian Pembayaran</h3>
+            <div class="space-y-3 text-xs sm:text-sm pb-6 border-b border-[#14221c]/10">
+                <h2 class="text-xs font-bold text-[#144533]">Rincian pembayaran</h2>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Subtotal Sewa Spot:</span>
-                    <span id="receipt-spot-subtotal" class="text-stone-200">Rp 0</span>
+                    <span class="text-[#66756e]">Subtotal sewa spot</span>
+                    <span id="receipt-spot-subtotal" class="text-[#141c19] font-medium font-mono tabular-nums">Rp 0</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Subtotal Add-on Alat:</span>
-                    <span id="receipt-addons-subtotal" class="text-stone-200">Rp 0</span>
+                    <span class="text-[#66756e]">Subtotal add-on alat</span>
+                    <span id="receipt-addons-subtotal" class="text-[#141c19] font-medium font-mono tabular-nums">Rp 0</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-stone-400">Biaya Layanan & Admin:</span>
-                    <span class="text-stone-200">Rp 5.000</span>
+                    <span class="text-[#66756e]">Biaya layanan</span>
+                    <span class="text-[#141c19] font-medium font-mono tabular-nums">Rp 5.000</span>
                 </div>
-                <div class="pt-3 border-t border-stone-800 flex justify-between items-baseline">
-                    <span class="font-bold text-white text-sm sm:text-base">TOTAL PEMBAYARAN:</span>
-                    <span id="receipt-total" class="text-2xl font-extrabold text-amber-400"></span>
+                <div class="pt-3 border-t border-[#14221c]/10 flex justify-between items-baseline">
+                    <span class="font-bold text-[#141c19] text-sm sm:text-base">Total pembayaran</span>
+                    <span id="receipt-total" class="text-2xl font-bold font-mono tabular-nums text-[#144533]"></span>
                 </div>
             </div>
 
-            <!-- Method & Verification Badge -->
-            <div class="p-4 rounded-2xl bg-stone-950 border border-stone-800 flex items-center justify-between text-xs">
+            <div class="p-4 rounded-xl bg-[#f7f9f8] border border-[#14221c]/10 flex items-center justify-between text-xs">
                 <div>
-                    <span class="text-stone-500 block">Metode Pembayaran</span>
-                    <span id="receipt-method" class="font-bold text-white"></span>
+                    <span class="text-[#66756e] block mb-0.5">Metode pembayaran</span>
+                    <span id="receipt-method" class="font-semibold text-[#141c19]"></span>
                 </div>
                 <div class="text-right">
-                    <span class="text-stone-500 block">Status Verifikasi</span>
-                    <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                        LUNAS / CONFIRMED
+                    <span class="text-[#66756e] block mb-0.5">Status verifikasi</span>
+                    <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-[#ecfdf3] text-[#15803d] border border-[#bbf7d0]">
+                        Lunas · Terkonfirmasi
                     </span>
                 </div>
             </div>
 
-            <!-- Action buttons -->
             <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center no-print">
-                <button type="button" onclick="window.print()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-sm transition-all shadow-lg shadow-amber-950/40 text-center cursor-pointer">
-                    🖨️ Cetak / Simpan PDF
+                <button type="button" onclick="window.print()" class="ec-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm cursor-pointer">
+                    <span id="icon-print"></span>
+                    Cetak / simpan PDF
                 </button>
-                <a href="user-dashboard.html" class="px-6 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-sm transition-all text-center">
-                    Dashboard Pesanan Saya
+                <a id="receipt-dash-link" href="user-dashboard.html" class="ec-btn-secondary px-5 py-3 text-sm text-center">
+                    Dashboard pesanan saya
                 </a>
             </div>
         </div>
 
-        <!-- Info Card -->
-        <div class="mt-8 p-6 rounded-2xl bg-stone-900 border border-stone-800 no-print text-xs text-stone-400 space-y-2">
-            <h4 class="font-bold text-stone-200 uppercase tracking-wider text-[11px]">Petunjuk Check-in</h4>
-            <p>1. Tunjukkan struk digital atau cetak ini kepada petugas pos jaga EcoCamp di lokasi.</p>
-            <p>2. Waktu standar check-in mulai pukul 14:00 WIB dan check-out maksimal pukul 12:00 WIB.</p>
-            <p>3. Untuk bantuan teknis atau perubahan jadwal, hubungi WhatsApp EcoCamp Center.</p>
+        <div class="mt-6 p-5 ec-card no-print text-xs text-[#43514a] space-y-2">
+            <h3 class="font-bold text-[#141c19] text-sm">Petunjuk check-in</h3>
+            <p>1. Tunjukkan struk digital atau cetak ini kepada pengelola / petugas pos jaga lokasi saat tiba.</p>
+            <p>2. Waktu standar check-in mulai pukul 14.00 WIB dan check-out maksimal pukul 12.00 WIB.</p>
+            <p>3. Untuk perubahan jadwal, hubungi WhatsApp EcoCamp Center.</p>
         </div>
     </main>
 
-    <script src="app.js"></script>
     <script>
+        document.getElementById('icon-print').innerHTML = getIconSvg('printer', 16);
+
         const receipt = JSON.parse(localStorage.getItem('lastReceipt'));
         const user = getCurrentUser();
+        const dashLinkEl = document.getElementById('receipt-dash-link');
+        if (dashLinkEl && user) {
+            dashLinkEl.href = getDashboardHref(user);
+            dashLinkEl.textContent = user.role === 'admin' ? 'Panel admin' : (user.role === 'owner' ? 'Panel mitra' : 'Dashboard pesanan saya');
+        }
 
         if (!receipt) {
             window.location.href = 'campsites.html';
@@ -157,7 +164,7 @@
         const bookingCode = receipt.bookingCode || ('ECO-' + receipt.id.toString().slice(-5));
         document.getElementById('receipt-booking-code').innerText = bookingCode;
         document.getElementById('receipt-name').innerText = receipt.userName || (user ? user.name : 'Tamu Camper');
-        
+
         const paidDate = receipt.paidAt ? new Date(receipt.paidAt) : new Date();
         document.getElementById('receipt-date').innerText = paidDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -165,30 +172,30 @@
         document.getElementById('receipt-location').innerText = receipt.location;
         document.getElementById('receipt-checkin').innerText = new Date(receipt.checkIn).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         document.getElementById('receipt-checkout').innerText = new Date(receipt.checkOut).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-        document.getElementById('receipt-nights').innerText = receipt.nights + ' malam';
+        const nightsCount = typeof getBookingNights === 'function' ? getBookingNights(receipt) : (receipt.nights || 1);
+        const brReceipt = typeof getBookingRevenueBreakdown === 'function' ? getBookingRevenueBreakdown(receipt) : { gross: receipt.total || 0 };
+        document.getElementById('receipt-nights').innerText = nightsCount + ' malam';
 
-        // Add-ons
         const addonsContainer = document.getElementById('receipt-addons-container');
         const addonsList = document.getElementById('receipt-addons-list');
         if (receipt.addOns && receipt.addOns.length > 0) {
             addonsContainer.classList.remove('hidden');
             addonsList.innerHTML = receipt.addOns.map(a => `
                 <div class="flex justify-between items-center">
-                    <span class="text-stone-300">• ${a.name} (${a.qty} ${a.unit || 'unit'})</span>
-                    <span class="text-stone-200 font-semibold">${formatIDR(a.subtotal)}</span>
+                    <span class="text-[#43514a]">${a.name} (${a.qty} ${a.unit || 'unit'})</span>
+                    <span class="text-[#141c19] font-mono tabular-nums font-semibold">${formatIDR(a.subtotal)}</span>
                 </div>
             `).join('');
         }
 
-        // Totals
-        const spotSub = receipt.subtotalCampsite || (receipt.pricePerNight * receipt.nights);
+        const spotSub = receipt.subtotalCampsite || ((receipt.pricePerNight || 0) * nightsCount);
         const addonsSub = receipt.subtotalAddOns || 0;
         document.getElementById('receipt-spot-subtotal').innerText = formatIDR(spotSub);
         document.getElementById('receipt-addons-subtotal').innerText = formatIDR(addonsSub);
-        document.getElementById('receipt-total').innerText = formatIDR(receipt.total);
+        document.getElementById('receipt-total').innerText = formatIDR(brReceipt.gross);
 
         const methodMap = {
-            'qris': 'QRIS (Semua Pembayaran QR)',
+            'qris': 'QRIS (Semua pembayaran QR)',
             'bank': 'Transfer Virtual Account (Bank)',
             'ewallet': 'E-Wallet Direct'
         };

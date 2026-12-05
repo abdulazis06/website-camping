@@ -3,119 +3,269 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoCamp — Wilderness & Nature Adventure</title>
+    <meta name="color-scheme" content="light">
+    <title>EcoCamp - Reservasi Lahan Camping &amp; Glamping Pulau Jawa</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-        }
-        .animate-float { animation: floatSlow 6s ease-in-out infinite; }
-        .glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }
-    </style>
+    <link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+<body class="antialiased selection:bg-[#144533] selection:text-white">
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="index.html" class="text-2xl font-bold tracking-wider text-amber-400 flex items-center gap-2">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <!-- Fallback top nav (hidden automatically when sidebar mounts) -->
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
                 EcoCamp
             </a>
-            <div class="hidden md:flex items-center gap-8 text-stone-300 font-medium">
-                <a href="index.html" class="text-amber-400 transition-colors">Beranda</a>
-                <a href="campsites.html" class="hover:text-amber-400 transition-colors">Lokasi Camping</a>
-                <div id="auth-nav" class="flex items-center gap-4">
-                    <a href="login.html" class="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold transition-all shadow-lg shadow-amber-950/30 hover:scale-105 active:scale-95">Masuk / Daftar</a>
+            <div class="hidden md:flex items-center gap-6 text-sm text-[#43514a]">
+                <a href="index.html" class="text-[#141c19] font-semibold">Beranda</a>
+                <a href="campsites.html" class="hover:text-[#141c19] transition-colors">Lokasi camping</a>
+                <div id="auth-nav" class="flex items-center gap-3">
+                    <a href="login.html" class="ec-btn-primary px-4 py-2 text-sm">Masuk</a>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <header class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-        <div class="absolute inset-0 z-0">
-            <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1920&q=85" alt="Landscape Camping" class="w-full h-full object-cover object-center scale-105">
-            <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/30"></div>
+    <!-- Editorial Scenic Hero (Transparent over single fixed body::before backdrop — zero seam on scroll) -->
+    <header class="relative min-h-[88dvh] flex items-center overflow-hidden">
+
+        <!-- Account bar visible immediately on landing -->
+        <div id="hero-account-bar" class="absolute top-6 right-6 sm:right-8 z-20 flex items-center gap-2.5">
+            <a href="login.html" class="px-4 py-2 rounded-[10px] bg-white/95 hover:bg-white text-[#141c19] font-medium text-xs sm:text-sm shadow-sm transition-colors">Masuk</a>
+            <a href="login.html?mode=signup" class="ec-btn-primary px-4 py-2 text-xs sm:text-sm">Daftar akun</a>
         </div>
 
-        <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
-            <span class="inline-block py-1 px-4 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm font-semibold tracking-widest uppercase mb-6 animate-float">Jelajahi Keindahan Alam Bebas</span>
-            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-                Temukan Ketenangan di <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-200">Tengah Wilderness</span>
-            </h1>
-            <p class="text-lg md:text-xl text-stone-300 max-w-2xl mx-auto mb-10">
-                Pesan lahan perkemahan terbaik dengan pemandangan pegunungan dan hutan pinus asri. Pengalaman alam otentik tanpa ribet.
-            </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="campsites.html" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold transition-all shadow-xl shadow-amber-950/40 hover:scale-105 active:scale-95 text-center">
-                    Cari Lokasi Camping
-                </a>
-                <a href="#featured" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-stone-200 font-bold transition-all border border-stone-700 text-center">
-                    Lihat Pilihan Populer
-                </a>
+        <div class="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-20 ec-enter">
+            <div class="max-w-2xl">
+                <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-medium text-white mb-5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24]" aria-hidden="true"></span>
+                    <span id="hero-spot-pill" class="tabular-nums">83 lokasi nyata terverifikasi di Pulau Jawa</span>
+                </p>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.08] mb-5">
+                    Temukan ketenangan di alam terbuka
+                </h1>
+                <p class="text-base sm:text-lg text-white/85 leading-relaxed max-w-lg mb-8">
+                    Pesan kavling tenda, kabin glamping, atau area campervan di pegunungan dan pesisir Pulau Jawa dengan kuota harian real-time.
+                </p>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <a href="campsites.html" class="ec-btn-primary px-6 py-3.5 text-sm sm:text-base text-center">
+                        Cari lokasi camping
+                    </a>
+                    <a href="#featured" class="px-6 py-3.5 rounded-[10px] bg-white/95 hover:bg-white text-[#141c19] font-semibold text-sm sm:text-base text-center shadow-sm transition-colors">
+                        Lihat pilihan populer
+                    </a>
+                </div>
             </div>
         </div>
     </header>
 
+    <!-- Region Discovery Strip -->
+    <section class="pt-12 pb-6 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-6">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#141c19]">Jelajahi destinasi Pulau Jawa</h2>
+            <p class="text-sm text-[#66756e] mt-1">Pilih provinsi untuk menyaring lokasi berkemah berdasarkan wilayah.</p>
+        </div>
+        <div id="province-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+    </section>
+
     <!-- Featured Section -->
-    <section id="featured" class="py-24 max-w-7xl mx-auto px-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+    <section id="featured" class="py-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
             <div>
-                <span class="text-amber-400 font-semibold tracking-wider text-sm uppercase">Pilihan Utama</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-white mt-1">Spot Camping Terfavorit</h2>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#141c19]">Spot camping terfavorit</h2>
+                <p class="text-sm text-[#66756e] mt-1">Destinasi populer dengan rating tinggi dari komunitas camper.</p>
             </div>
-            <a href="campsites.html" class="mt-4 md:mt-0 text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-2 group">
-                Lihat Semua Lokasi 
-                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            <a href="campsites.html" class="text-sm font-semibold text-[#144533] hover:text-[#0e3426] inline-flex items-center gap-1.5 transition-colors">
+                Lihat semua lokasi
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
         </div>
 
-        <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Rendered via script -->
+        <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Partner Onboarding Callout (Editorial Split Daylight Card) -->
+    <section class="pt-4 pb-16 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="ec-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center space-y-5">
+                <div class="space-y-2.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#eaf0ec] text-[#144533] border border-[#144533]/15 text-xs font-semibold">
+                        Portal Mitra Pemilik Camp
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#141c19]">
+                        Punya lahan camping atau glamping?
+                    </h2>
+                    <p class="text-sm sm:text-base text-[#43514a] leading-relaxed max-w-xl">
+                        Bergabung sebagai Mitra Owner untuk mengelola spot milik Anda sendiri, memvalidasi kode booking tamu saat check-in, dan memantau pendapatan bersih secara real-time.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-[#43514a] pt-1">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#144533]" aria-hidden="true"></span>
+                        Kuota harian terkontrol
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#144533]" aria-hidden="true"></span>
+                        Verifikasi check-in instan
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#144533]" aria-hidden="true"></span>
+                        Laporan &amp; ulasan terpisah
+                    </span>
+                </div>
+
+                <div class="pt-1">
+                    <a id="partner-cta-link" href="login.html?mode=signup" class="ec-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm">
+                        Daftar jadi Mitra Owner
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 relative min-h-[220px] lg:min-h-[280px] bg-[#eaf0ec]">
+                <img src="https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=1000&q=80" alt="Area perkemahan tenda di hutan pinus pagi hari" loading="lazy" decoding="async" class="w-full h-full object-cover">
+            </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-stone-900 border-t border-stone-800 py-12 text-stone-400 text-center">
-        <p>&copy; 2026 EcoCamp Wilderness Platform. All rights reserved.</p>
+    <footer class="border-t border-white/25 bg-white/75 backdrop-blur-xl py-8 text-[#43514a] text-sm">
+        <div class="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span>&copy; 2026 EcoCamp. Reservasi lahan perkemahan Pulau Jawa.</span>
+            <div class="flex items-center gap-5">
+                <a href="campsites.html" class="text-[#43514a] hover:text-[#141c19] transition-colors">Katalog spot</a>
+                <a href="login.html" class="text-[#43514a] hover:text-[#141c19] transition-colors">Masuk / Daftar</a>
+            </div>
+        </div>
     </footer>
 
-    <script src="app.js"></script>
     <script>
-        const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
-        const grid = document.getElementById('featured-grid');
-        grid.innerHTML = campsites.slice(0, 3).map(c => `
-            <div class="group bg-stone-900 rounded-2xl overflow-hidden border border-stone-800 hover:border-amber-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-amber-950/50">
-                <div class="relative h-64 overflow-hidden">
-                    <img src="${c.image}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                    <div class="absolute top-4 right-4 bg-stone-950/80 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold text-amber-400 border border-stone-700">
-                        ${formatIDR(c.price)} / mlm
+        const campsites = getPublicCampsites();
+        const heroPill = document.getElementById('hero-spot-pill');
+        if (heroPill) {
+            heroPill.textContent = `${campsites.length} lokasi nyata terverifikasi di Pulau Jawa`;
+        }
+
+        // Region Showcase
+        const provinceOrder = ['Jawa Barat', 'Jawa Timur', 'Jawa Tengah', 'DI Yogyakarta', 'Banten', 'DKI Jakarta'];
+        const provGroups = {};
+        campsites.forEach(c => {
+            if (!c.province) return;
+            if (!provGroups[c.province]) provGroups[c.province] = [];
+            provGroups[c.province].push(c);
+        });
+
+        const preferredProvinceCovers = {
+            'Jawa Barat': 'Kampung Cai Ranca Upas',
+            'Jawa Timur': 'Cemoro Lawang & Seruni Point Bromo',
+            'Jawa Tengah': 'Telaga Cebong & Bukit Sikunir Dieng',
+            'DI Yogyakarta': 'Gunung Api Purba Nglanggeran',
+            'Banten': 'Tanjung Lesung Beach Camp & Glamping',
+            'DKI Jakarta': 'Pulau Pari'
+        };
+        const provinceGrid = document.getElementById('province-grid');
+        provinceGrid.innerHTML = provinceOrder.filter(p => provGroups[p]).map(prov => {
+            const list = provGroups[prov];
+            const prefTitle = preferredProvinceCovers[prov];
+            const picked = (prefTitle && list.find(c => c.title.includes(prefTitle))) || list[0];
+            const cover = picked?.image || '';
+            return `
+                <a href="campsites.html?province=${encodeURIComponent(prov)}" class="group relative h-32 rounded-2xl overflow-hidden border border-[#14221c]/10 shadow-sm block ec-card-interactive bg-[#144533]">
+                    <img src="${cover}" alt="Camping di ${prov}" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0d241c]/85 via-[#0d241c]/25 to-transparent"></div>
+                    <div class="absolute bottom-3 left-3 right-3">
+                        <div class="text-sm font-bold text-white leading-tight">${prov}</div>
+                        <div class="text-[11px] font-mono tabular-nums text-white/80 mt-0.5">${list.length} lokasi</div>
                     </div>
-                </div>
-                <div class="p-6">
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">${c.title}</h3>
-                    <p class="text-stone-400 text-sm mb-4 flex items-center gap-1">
-                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-                        ${c.location}
-                    </p>
-                    <p class="text-stone-300 text-sm mb-6 line-clamp-2">${c.desc}</p>
-                    <a href="detail.html?id=${c.id}" class="block w-full py-3 rounded-xl bg-stone-800 hover:bg-amber-500 text-stone-200 hover:text-stone-950 font-bold text-center transition-all duration-300">
-                        Detail & Booking
-                    </a>
-                </div>
-            </div>
-        `).join('');
+                </a>
+            `;
+        }).join('');
+
+        const featuredTitles = [
+            "Kampung Cai Ranca Upas",
+            "Situ Gunung & Tanakita Glamping",
+            "Telaga Cebong & Bukit Sikunir Dieng",
+            "Gunung Api Purba Nglanggeran",
+            "Cemoro Lawang & Seruni Point Bromo",
+            "Paltuding Kawah Ijen Camp"
+        ];
+        const featured = featuredTitles
+            .map(t => campsites.find(c => c.title === t))
+            .filter(Boolean);
+        const picks = (featured.length >= 3 ? featured : campsites).slice(0, 6);
+        const grid = document.getElementById('featured-grid');
+        grid.innerHTML = picks.map(c => {
+            const stats = typeof getCampsiteRatingStats === 'function'
+                ? getCampsiteRatingStats(c)
+                : { rating: c.rating || 4.8, count: c.reviewsCount || 15 };
+            return `
+                <article class="ec-card ec-card-interactive overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="relative aspect-[16/10] overflow-hidden bg-[#eaf0ec]">
+                            <img src="${c.image}" alt="${c.title}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                            <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+                                ${getCategoryBadge(c.category)}
+                                <div class="bg-white/95 px-2.5 py-1 rounded-md text-xs font-mono font-semibold tabular-nums text-[#144533] border border-[#14221c]/10 shadow-sm whitespace-nowrap flex-shrink-0">
+                                    ${formatIDR(c.price)} <span class="text-[#66756e] font-normal">/mlm</span>
+                                </div>
+                            </div>
+                            <div class="absolute bottom-3 left-3 bg-white/95 px-2.5 py-1 rounded-md text-xs font-mono tabular-nums text-[#141c19] flex items-center gap-1 border border-[#14221c]/10 shadow-sm">
+                                <span class="text-[#d97706]" aria-hidden="true">★</span>
+                                <span class="font-semibold">${stats.rating}</span>
+                                <span class="text-[#66756e]">(${stats.count})</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-[#141c19] mb-1.5 line-clamp-1">${c.title}</h3>
+                            <p class="text-[#66756e] text-xs mb-3 flex items-center gap-1.5">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-[#144533]" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                                <span class="truncate">${c.location}${c.province ? ` - ${c.province}` : ''}</span>
+                            </p>
+                            <p class="text-[#43514a] text-sm leading-relaxed line-clamp-2">${c.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <a href="detail.html?id=${c.id}" onclick="try{sessionStorage.removeItem('ec_last_catalog_url')}catch(e){}" class="ec-btn-secondary block w-full py-2.5 text-sm text-center font-semibold">
+                            Detail &amp; booking
+                        </a>
+                    </div>
+                </article>
+            `;
+        }).join('');
 
         const user = getCurrentUser();
         const authNav = document.getElementById('auth-nav');
+        const heroAccountBar = document.getElementById('hero-account-bar');
+        const partnerCta = document.getElementById('partner-cta-link');
         if (user) {
-            const dashPage = user.role === 'admin' ? 'admin-dashboard.html' : 'user-dashboard.html';
-            authNav.innerHTML = `
-                <a href="${dashPage}" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-sm transition-all border border-stone-700">Dashboard (${user.name})</a>
-                <button onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold transition-all border border-red-500/20">Keluar</button>
-            `;
+            const dashPage = getDashboardHref(user);
+            const dashLabel = user.role === 'admin' ? 'Panel admin' : (user.role === 'owner' ? 'Panel mitra' : 'Pesanan saya');
+            if (partnerCta && user.role === 'owner') {
+                partnerCta.href = 'owner-dashboard.html';
+                partnerCta.innerHTML = `Buka Dashboard Mitra <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+            }
+            if (authNav) {
+                authNav.innerHTML = `
+                    <a href="profile.html" class="ec-btn-secondary px-4 py-2 text-sm">Profil (${user.name})</a>
+                    <button type="button" onclick="logoutUser()" class="ec-btn-danger px-3 py-2 text-sm">Keluar</button>
+                `;
+            }
+            if (heroAccountBar) {
+                heroAccountBar.innerHTML = `
+                    <a href="profile.html" class="px-3.5 py-2 rounded-[10px] bg-white/95 hover:bg-white text-[#141c19] font-medium text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm transition-colors">
+                        ${getIconSvg('user', 15)}
+                        <span>${user.name}</span>
+                    </a>
+                    <a href="${dashPage}" class="ec-btn-primary px-3.5 py-2 text-xs sm:text-sm">${dashLabel}</a>
+                `;
+            }
         }
     </script>
 </body>

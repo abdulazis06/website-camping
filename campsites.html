@@ -3,133 +3,277 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
     <title>Daftar Lokasi Camping - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }
-    </style>
-
+    <link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+<body class="antialiased selection:bg-[#144533] selection:text-white">
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="index.html" class="text-2xl font-bold text-amber-400 flex items-center gap-2">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <!-- Fallback top nav -->
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
                 EcoCamp
             </a>
-            <div class="flex items-center gap-6">
-                <a href="index.html" class="text-stone-300 hover:text-amber-400 transition-colors">Beranda</a>
-                <a href="campsites.html" class="text-amber-400 font-semibold">Lokasi Camping</a>
+            <div class="flex items-center gap-5 text-sm">
+                <a href="index.html" class="text-[#66756e] hover:text-[#141c19] transition-colors">Beranda</a>
+                <a href="campsites.html" class="text-[#141c19] font-semibold">Lokasi camping</a>
                 <div id="auth-nav"></div>
             </div>
         </div>
     </nav>
 
-    <main class="pt-32 pb-24 max-w-7xl mx-auto px-6">
+    <main class="pt-8 pb-20 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 ec-enter">
         <!-- Header -->
-        <div class="mb-10">
-            <h1 class="text-4xl font-extrabold text-white mb-3">Jelajahi Lokasi Camping & Akomodasi</h1>
-            <p class="text-stone-400 max-w-2xl">Temukan spot perkemahan terbaik dari kavling tenda mandiri, glamping mewah berpemanas, hingga area parkir khusus campervan.</p>
+        <div class="mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#141c19] mb-2">Lokasi camping Pulau Jawa</h1>
+            <p class="text-[#43514a] text-sm sm:text-base max-w-2xl">Jelajahi lokasi nyata berkemah, glamping, dan campervan di seluruh provinsi dan kabupaten/kota di Pulau Jawa.</p>
         </div>
 
         <!-- Filter & Search Controls -->
-        <div class="bg-stone-900/90 border border-stone-800 rounded-3xl p-6 mb-12 shadow-xl backdrop-blur-md space-y-6">
-            <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
-                <!-- Search input -->
-                <div class="relative w-full md:w-96">
-                    <input type="text" id="search-input" placeholder="Cari nama lokasi atau daerah..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white text-sm transition-all placeholder:text-stone-500">
-                    <svg class="w-5 h-5 text-stone-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <search class="block ec-card p-5 mb-8 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-2 lg:col-span-4 min-w-0">
+                    <label for="search-input" class="block text-xs font-semibold text-[#43514a] mb-1.5">Pencarian</label>
+                    <div class="relative">
+                        <input
+                            type="search"
+                            id="search-input"
+                            autocomplete="off"
+                            autocorrect="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            placeholder="Cari nama spot, daerah, atau fasilitas"
+                            class="ec-input w-full pl-10 pr-4 py-2.5 text-sm"
+                        >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-[#66756e] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
                 </div>
 
-                <!-- Sorting -->
-                <div class="flex items-center gap-3 w-full md:w-auto">
-                    <label for="sort-select" class="text-xs font-semibold text-stone-400 uppercase tracking-wider whitespace-nowrap">Urutkan:</label>
-                    <select id="sort-select" class="w-full md:w-auto px-4 py-3 rounded-2xl bg-stone-950 border border-stone-800 text-stone-200 text-sm focus:border-amber-500 focus:outline-none cursor-pointer">
-                        <option value="recommended">Paling Populer</option>
-                        <option value="price-low">Harga: Rendah ke Tinggi</option>
-                        <option value="price-high">Harga: Tinggi ke Rendah</option>
-                        <option value="rating">Rating Tertinggi</option>
+                <div class="lg:col-span-3 min-w-0">
+                    <label for="province-filter" class="block text-xs font-semibold text-[#43514a] mb-1.5">Provinsi</label>
+                    <select id="province-filter" name="province" class="ec-input ec-select w-full px-3.5 py-2.5 text-sm cursor-pointer">
+                        <option value="all">Semua provinsi</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3 min-w-0">
+                    <label for="city-filter" class="block text-xs font-semibold text-[#43514a] mb-1.5">Kota / Kabupaten</label>
+                    <select id="city-filter" name="city" class="ec-input ec-select w-full px-3.5 py-2.5 text-sm cursor-pointer">
+                        <option value="all">Semua kota</option>
+                    </select>
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-2 min-w-0">
+                    <label for="sort-select" class="block text-xs font-semibold text-[#43514a] mb-1.5">Urutkan</label>
+                    <select id="sort-select" name="sort" class="ec-input ec-select w-full px-3.5 py-2.5 text-sm cursor-pointer">
+                        <option value="recommended">Paling populer</option>
+                        <option value="price-low">Harga terendah</option>
+                        <option value="price-high">Harga tertinggi</option>
+                        <option value="rating">Rating tertinggi</option>
+                        <option value="name-asc">Nama A-Z</option>
                     </select>
                 </div>
             </div>
 
             <!-- Category Pills -->
-            <div class="flex flex-wrap gap-2 pt-2 border-t border-stone-800/80">
-                <button onclick="setCategory('all')" data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-500 text-stone-950">
-                    Semua Tipe
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#14221c]/10">
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori akomodasi">
+                    <button type="button" onclick="setCategory('all')" data-cat="all" class="cat-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors bg-[#144533] text-white cursor-pointer">
+                        Semua tipe
+                    </button>
+                    <button type="button" onclick="setCategory('pitch')" data-cat="pitch" class="cat-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-[#f4f7f5] text-[#43514a] hover:text-[#141c19] border border-[#14221c]/10 cursor-pointer">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M12 4v16M9.5 20l2.5-5 2.5 5"/></svg>
+                        Kavling tenda
+                    </button>
+                    <button type="button" onclick="setCategory('glamping')" data-cat="glamping" class="cat-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-[#f4f7f5] text-[#43514a] hover:text-[#141c19] border border-[#14221c]/10 cursor-pointer">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.2L18 9l-4.1 1.8L12 15l-1.9-4.2L6 9l4.1-1.8L12 3z"/><path d="M5 19h14"/></svg>
+                        Glamping
+                    </button>
+                    <button type="button" onclick="setCategory('campervan')" data-cat="campervan" class="cat-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-[#f4f7f5] text-[#43514a] hover:text-[#141c19] border border-[#14221c]/10 cursor-pointer">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16V9a3 3 0 0 1 3-3h9l4 4v6h-2"/><path d="M7 16h8"/><circle cx="6.5" cy="16.5" r="2"/><circle cx="15.5" cy="16.5" r="2"/><path d="M8 10h4v3H8z"/></svg>
+                        Campervan
+                    </button>
+                </div>
+
+                <button type="button" id="clear-filters-btn" onclick="resetFilters()" class="hidden text-xs font-semibold text-[#144533] hover:underline cursor-pointer">
+                    Reset semua filter
                 </button>
-                <button onclick="setCategory('pitch')" data-cat="pitch" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-stone-950 text-stone-300 hover:text-white border border-stone-800 hover:border-stone-700">
-                    🏕️ Kavling Tenda (Pitch)
-                </button>
-                <button onclick="setCategory('glamping')" data-cat="glamping" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-stone-950 text-stone-300 hover:text-white border border-stone-800 hover:border-stone-700">
-                    ✨ Glamping Mewah
-                </button>
-                <button onclick="setCategory('campervan')" data-cat="campervan" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-stone-950 text-stone-300 hover:text-white border border-stone-800 hover:border-stone-700">
-                    🚐 Campervan Spot
-                </button>
+            </div>
+        </search>
+
+        <!-- Counter info -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 text-sm text-[#66756e]">
+            <div>
+                Menampilkan <span id="campsite-count" class="font-mono font-semibold tabular-nums text-[#141c19]">0</span> lokasi
+                <span id="filter-summary" class="text-xs text-[#66756e]"></span>
             </div>
         </div>
 
-        <!-- Counter info -->
-        <div class="flex items-center justify-between mb-6 text-sm text-stone-400">
-            <div>Menampilkan <span id="campsite-count" class="font-bold text-amber-400">0</span> lokasi tersedia</div>
-        </div>
-
         <!-- Campsite Grid -->
-        <div id="campsite-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div id="campsite-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
             <!-- Rendered via JS -->
         </div>
 
         <!-- Empty state -->
-        <div id="empty-state" class="hidden text-center py-20 bg-stone-900/50 border border-stone-800 rounded-3xl p-8">
-            <div class="text-6xl mb-4">🏕️🔍</div>
-            <h3 class="text-xl font-bold text-white mb-2">Lokasi Tidak Ditemukan</h3>
-            <p class="text-stone-400 text-sm max-w-md mx-auto mb-6">Tidak ada akomodasi camping yang sesuai dengan kata kunci atau filter yang Anda pilih.</p>
-            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-all">
-                Reset Filter Pencarian
+        <div id="empty-state" class="hidden text-center py-16 ec-card p-8">
+            <div class="w-12 h-12 rounded-xl bg-[#eaf0ec] border border-[#144533]/15 text-[#144533] flex items-center justify-center mx-auto mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <h2 class="text-lg font-semibold text-[#141c19] mb-1.5">Lokasi tidak ditemukan</h2>
+            <p class="text-[#66756e] text-sm max-w-md mx-auto mb-6">Tidak ada akomodasi camping yang sesuai dengan kombinasi filter wilayah atau kata kunci yang dipilih.</p>
+            <button type="button" onclick="resetFilters()" class="ec-btn-primary px-5 py-2.5 text-sm cursor-pointer">
+                Reset filter pencarian
             </button>
         </div>
     </main>
 
-    <script src="app.js"></script>
     <script>
         let currentCategory = 'all';
+        let currentProvince = 'all';
+        let currentCity = 'all';
         let searchQuery = '';
         let currentSort = 'recommended';
 
-        const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+        const campsites = getPublicCampsites();
         const grid = document.getElementById('campsite-grid');
         const emptyState = document.getElementById('empty-state');
         const countDisplay = document.getElementById('campsite-count');
+        const filterSummary = document.getElementById('filter-summary');
+        const clearFiltersBtn = document.getElementById('clear-filters-btn');
         const searchInput = document.getElementById('search-input');
+        const provinceSelect = document.getElementById('province-filter');
+        const citySelect = document.getElementById('city-filter');
         const sortSelect = document.getElementById('sort-select');
 
+        function populateProvinceOptions() {
+            const provCounts = {};
+            campsites.forEach(c => {
+                if (c.province) {
+                    provCounts[c.province] = (provCounts[c.province] || 0) + 1;
+                }
+            });
+            const orderedProvinces = ['Banten', 'DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur'];
+            const extraProvinces = Object.keys(provCounts).filter(p => !orderedProvinces.includes(p)).sort();
+            const allProvinces = [...orderedProvinces.filter(p => provCounts[p]), ...extraProvinces];
+
+            provinceSelect.replaceChildren();
+            const allOpt = document.createElement('option');
+            allOpt.value = 'all';
+            allOpt.textContent = `Semua provinsi (${campsites.length})`;
+            provinceSelect.appendChild(allOpt);
+
+            allProvinces.forEach(prov => {
+                const opt = document.createElement('option');
+                opt.value = prov;
+                opt.textContent = `${prov} (${provCounts[prov]})`;
+                provinceSelect.appendChild(opt);
+            });
+        }
+
+        function populateCityOptions() {
+            const cityCounts = {};
+            campsites
+                .filter(c => currentProvince === 'all' || c.province === currentProvince)
+                .forEach(c => {
+                    if (c.city) {
+                        cityCounts[c.city] = (cityCounts[c.city] || 0) + 1;
+                    }
+                });
+            const cities = Object.keys(cityCounts).sort((a, b) => a.localeCompare(b, 'id'));
+
+            citySelect.replaceChildren();
+            const allOpt = document.createElement('option');
+            allOpt.value = 'all';
+            allOpt.textContent = `Semua kota (${cities.length})`;
+            citySelect.appendChild(allOpt);
+
+            cities.forEach(city => {
+                const opt = document.createElement('option');
+                opt.value = city;
+                opt.textContent = `${city} (${cityCounts[city]})`;
+                citySelect.appendChild(opt);
+            });
+
+            if (currentCity !== 'all' && !cityCounts[currentCity]) {
+                currentCity = 'all';
+            }
+            citySelect.value = currentCity;
+        }
+
+        function buildCatalogUrl() {
+            const p = new URLSearchParams();
+            if (currentProvince !== 'all') p.set('province', currentProvince);
+            if (currentCity !== 'all') p.set('city', currentCity);
+            if (currentCategory !== 'all') p.set('category', currentCategory);
+            if (searchQuery.trim() !== '') p.set('q', searchQuery.trim());
+            if (currentSort !== 'recommended') p.set('sort', currentSort);
+            const qs = p.toString();
+            return qs ? `campsites.html?${qs}` : 'campsites.html';
+        }
+
+        function syncCatalogState() {
+            const url = buildCatalogUrl();
+            try {
+                sessionStorage.setItem('ec_last_catalog_url', url);
+            } catch (e) {}
+            try {
+                const currentRel = window.location.pathname.split('/').pop() + window.location.search;
+                if (currentRel !== url) {
+                    history.replaceState(null, '', url);
+                }
+            } catch (e) {}
+        }
+
+        function updateFilterIndicators() {
+            const parts = [];
+            if (currentProvince !== 'all') parts.push(currentProvince);
+            if (currentCity !== 'all') parts.push(currentCity);
+            filterSummary.textContent = parts.length > 0 ? `di ${parts.join(' · ')}` : 'di Pulau Jawa';
+
+            const hasActive = currentCategory !== 'all' || currentProvince !== 'all' || currentCity !== 'all' || searchQuery.trim() !== '' || currentSort !== 'recommended';
+            clearFiltersBtn.classList.toggle('hidden', !hasActive);
+        }
+
         function renderCampsites() {
+            updateFilterIndicators();
+            syncCatalogState();
+
             let filtered = campsites.filter(c => {
                 const matchCategory = (currentCategory === 'all') || (c.category === currentCategory);
+                const matchProvince = (currentProvince === 'all') || (c.province === currentProvince);
+                const matchCity = (currentCity === 'all') || (c.city === currentCity);
                 const query = searchQuery.toLowerCase().trim();
                 const matchSearch = !query ||
                     c.title.toLowerCase().includes(query) ||
                     c.location.toLowerCase().includes(query) ||
+                    (c.province && c.province.toLowerCase().includes(query)) ||
+                    (c.city && c.city.toLowerCase().includes(query)) ||
                     (c.desc && c.desc.toLowerCase().includes(query));
-                return matchCategory && matchSearch;
+                return matchCategory && matchProvince && matchCity && matchSearch;
             });
 
-            // Sorting
             if (currentSort === 'price-low') {
                 filtered.sort((a, b) => a.price - b.price);
             } else if (currentSort === 'price-high') {
                 filtered.sort((a, b) => b.price - a.price);
             } else if (currentSort === 'rating') {
                 filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            } else if (currentSort === 'name-asc') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title, 'id'));
             }
 
             countDisplay.innerText = filtered.length;
 
             if (filtered.length === 0) {
-                grid.innerHTML = '';
+                grid.replaceChildren();
                 grid.classList.add('hidden');
                 emptyState.classList.remove('hidden');
                 return;
@@ -140,58 +284,66 @@
 
             grid.innerHTML = filtered.map(c => {
                 const facilitiesHtml = (c.facilities || []).slice(0, 3).map(f =>
-                    `<span class="px-2 py-0.5 rounded-md bg-stone-800 text-stone-300 text-xs font-medium border border-stone-700/60">${f}</span>`
+                    `<span class="px-2 py-0.5 rounded-md bg-[#f4f7f5] text-[#43514a] text-xs border border-[#14221c]/10">${f}</span>`
                 ).join('');
 
                 const badgeHtml = getCategoryBadge(c.category);
+                const stats = typeof getCampsiteRatingStats === 'function'
+                    ? getCampsiteRatingStats(c)
+                    : { rating: c.rating || 4.8, count: c.reviewsCount || 10 };
 
                 return `
-                    <div class="group bg-stone-900 rounded-3xl overflow-hidden border border-stone-800 hover:border-amber-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-amber-950/40 flex flex-col justify-between">
+                    <article class="ec-card ec-card-interactive overflow-hidden flex flex-col justify-between">
                         <div>
-                            <div class="relative h-60 overflow-hidden">
-                                <img src="${c.image}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="relative h-56 overflow-hidden bg-[#eaf0ec]">
+                                <img src="${c.image}" alt="${c.title}" loading="lazy" decoding="async" class="w-full h-full object-cover">
 
-                                <!-- Category & Price Badges -->
-                                <div class="absolute top-4 left-4">
+                                <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
                                     ${badgeHtml}
-                                </div>
-                                <div class="absolute top-4 right-4 bg-stone-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-amber-400 border border-stone-700 shadow-md">
-                                    ${formatIDR(c.price)} <span class="text-stone-400 font-normal">/mlm</span>
+                                    <div class="bg-white/95 px-2.5 py-1 rounded-md text-xs font-mono font-semibold tabular-nums text-[#144533] border border-[#14221c]/10 shadow-sm whitespace-nowrap flex-shrink-0">
+                                        ${formatIDR(c.price)} <span class="text-[#66756e] font-normal">/mlm</span>
+                                    </div>
                                 </div>
 
-                                <div class="absolute bottom-3 left-4 bg-stone-950/80 backdrop-blur-sm px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-300 flex items-center gap-1.5 border border-stone-800">
-                                    <span class="text-amber-400">★</span>
-                                    <span>${c.rating || 4.8}</span>
-                                    <span class="text-stone-500">(${c.reviewsCount || 10})</span>
+                                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                                    <div class="bg-white/95 px-2.5 py-1 rounded-md text-xs font-mono tabular-nums text-[#141c19] flex items-center gap-1.5 border border-[#14221c]/10 shadow-sm whitespace-nowrap">
+                                        <span class="text-[#d97706]" aria-hidden="true">★</span>
+                                        <span class="font-semibold">${stats.rating}</span>
+                                        <span class="text-[#66756e]">(${stats.count})</span>
+                                    </div>
+                                    ${c.province ? `
+                                        <div class="bg-white/95 px-2.5 py-1 rounded-md text-xs font-medium text-[#43514a] border border-[#14221c]/10 shadow-sm truncate">
+                                            ${c.province}
+                                        </div>
+                                    ` : ''}
                                 </div>
                             </div>
 
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors line-clamp-1">${c.title}</h3>
-                                <p class="text-stone-400 text-sm mb-3 flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                            <div class="p-5">
+                                <h3 class="text-lg font-bold text-[#141c19] mb-1.5 line-clamp-1">${c.title}</h3>
+                                <p class="text-[#66756e] text-xs mb-3 flex items-center gap-1.5">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-[#144533]" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
                                     <span class="truncate">${c.location}</span>
                                 </p>
-                                <p class="text-stone-300 text-sm mb-4 line-clamp-2 leading-relaxed">${c.desc}</p>
+                                <p class="text-[#43514a] text-sm mb-4 line-clamp-2 leading-relaxed">${c.desc}</p>
 
-                                <!-- Fasilitas -->
                                 <div class="flex flex-wrap gap-1.5 mb-4">
                                     ${facilitiesHtml}
                                 </div>
 
-                                <div class="text-xs text-stone-400 mb-2 flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                                    <span>Kapasitas: <strong class="text-stone-200">${c.capacityPerDay || 8} unit</strong> / malam</span>
+                                <div class="text-xs text-[#66756e] flex items-center justify-between gap-2 font-mono tabular-nums">
+                                    <span>Kapasitas: <span class="text-[#141c19] font-medium">${c.capacityPerDay || 8} unit/mlm</span></span>
+                                    ${c.isOpen === false ? `<span class="text-[#b91c1c] font-semibold">Tutup sementara</span>` : ''}
                                 </div>
                             </div>
                         </div>
 
-                        <div class="p-6 pt-0">
-                            <a href="detail.html?id=${c.id}" class="block w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-center transition-all shadow-md hover:shadow-amber-500/20 active:scale-[0.98]">
-                                Cek Kuota & Pesan
+                        <div class="px-5 pb-5">
+                            <a href="detail.html?id=${c.id}" class="ec-btn-primary block w-full py-2.5 text-sm text-center">
+                                Cek kuota &amp; pesan
                             </a>
                         </div>
-                    </div>
+                    </article>
                 `;
             }).join('');
         }
@@ -199,10 +351,19 @@
         function setCategory(cat) {
             currentCategory = cat;
             document.querySelectorAll('.cat-btn').forEach(btn => {
-                if (btn.getAttribute('data-cat') === cat) {
-                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-500 text-stone-950 shadow-md';
+                const isActive = btn.getAttribute('data-cat') === cat;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                if (isActive) {
+                    btn.className = 'cat-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors bg-[#144533] text-white cursor-pointer';
                 } else {
-                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-stone-950 text-stone-300 hover:text-white border border-stone-800 hover:border-stone-700';
+                    btn.className = 'cat-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-[#f4f7f5] text-[#43514a] hover:text-[#141c19] border border-[#14221c]/10 cursor-pointer';
+                }
+            });
+            document.querySelectorAll('#gs-sidebar a[data-gs-cat]').forEach(link => {
+                if (link.getAttribute('data-gs-cat') === cat) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
                 }
             });
             renderCampsites();
@@ -211,6 +372,10 @@
         function resetFilters() {
             searchQuery = '';
             searchInput.value = '';
+            currentProvince = 'all';
+            provinceSelect.value = 'all';
+            currentCity = 'all';
+            populateCityOptions();
             currentSort = 'recommended';
             sortSelect.value = 'recommended';
             setCategory('all');
@@ -218,6 +383,18 @@
 
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value;
+            renderCampsites();
+        });
+
+        provinceSelect.addEventListener('change', (e) => {
+            currentProvince = e.target.value;
+            currentCity = 'all';
+            populateCityOptions();
+            renderCampsites();
+        });
+
+        citySelect.addEventListener('change', (e) => {
+            currentCity = e.target.value;
             renderCampsites();
         });
 
@@ -230,17 +407,51 @@
         const user = getCurrentUser();
         const authNav = document.getElementById('auth-nav');
         if (user) {
-            const dashPage = user.role === 'admin' ? 'admin-dashboard.html' : 'user-dashboard.html';
+            const dashPage = getDashboardHref(user);
             authNav.innerHTML = `
-                <a href="${dashPage}" class="px-4 py-2 rounded-xl bg-stone-800 text-stone-200 text-sm font-semibold border border-stone-700 hover:bg-stone-700">Dashboard</a>
-                <button onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold transition-all border border-red-500/20 ml-2">Keluar</button>
+                <a href="profile.html" class="ec-btn-secondary px-3.5 py-1.5 text-sm">Profil</a>
+                <a href="${dashPage}" class="ec-btn-secondary px-3.5 py-1.5 text-sm ml-1.5">Dashboard</a>
+                <button type="button" onclick="logoutUser()" class="ec-btn-danger px-3 py-1.5 text-sm ml-1.5">Keluar</button>
             `;
         } else {
-            authNav.innerHTML = `<a href="login.html" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold">Masuk</a>`;
+            authNav.innerHTML = `
+                <a href="login.html" class="ec-btn-secondary px-3.5 py-1.5 text-sm">Masuk</a>
+                <a href="login.html?mode=signup" class="ec-btn-primary px-3.5 py-1.5 text-sm ml-1.5">Daftar</a>
+            `;
         }
 
-        // Render awal
-        renderCampsites();
+        // Initial setup & URL params
+        populateProvinceOptions();
+        const params = new URLSearchParams(window.location.search);
+        const urlProv = params.get('province');
+        const urlCity = params.get('city');
+        const urlCat = params.get('category');
+        const urlQ = params.get('q');
+        const urlSort = params.get('sort');
+
+        if (urlQ) {
+            searchQuery = urlQ;
+            searchInput.value = urlQ;
+        }
+        if (urlSort && Array.from(sortSelect.options).some(o => o.value === urlSort)) {
+            currentSort = urlSort;
+            sortSelect.value = urlSort;
+        }
+        if (urlProv && Array.from(provinceSelect.options).some(o => o.value === urlProv)) {
+            currentProvince = urlProv;
+            provinceSelect.value = urlProv;
+        }
+        populateCityOptions();
+        if (urlCity && Array.from(citySelect.options).some(o => o.value === urlCity)) {
+            currentCity = urlCity;
+            citySelect.value = urlCity;
+        }
+
+        if (urlCat && ['all', 'pitch', 'glamping', 'campervan'].includes(urlCat)) {
+            setCategory(urlCat);
+        } else {
+            renderCampsites();
+        }
     </script>
 </body>
 </html>

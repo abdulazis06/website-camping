@@ -3,128 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran & Konfirmasi - EcoCamp</title>
+    <meta name="color-scheme" content="light">
+    <title>Pembayaran &amp; Konfirmasi - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>.glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }</style>
+    <link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+<body class="antialiased selection:bg-[#144533] selection:text-white">
 
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="index.html" class="text-2xl font-bold text-amber-400 flex items-center gap-2">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
                 EcoCamp
             </a>
-            <span class="text-stone-400 text-sm">Pembayaran Aman</span>
+            <span class="text-[#66756e] text-sm">Pembayaran</span>
         </div>
     </nav>
 
-    <main class="pt-32 pb-24 max-w-5xl mx-auto px-6">
+    <main class="pt-8 pb-20 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 ec-enter">
         <div class="mb-8">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-2">Konfirmasi & Pembayaran</h1>
-            <p class="text-stone-400 text-sm">Tinjau kembali rincian pemesanan Anda sebelum melanjutkan proses transaksi.</p>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#141c19] mb-1.5">Konfirmasi &amp; pembayaran</h1>
+            <p class="text-[#43514a] text-sm">Tinjau rincian pemesanan sebelum menyelesaikan transaksi.</p>
         </div>
-        
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <!-- Left: Order Summary & Payment Methods -->
             <div class="lg:col-span-7 space-y-6">
-                <!-- Rincian Pesanan -->
-                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl">
-                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <span class="text-amber-400">🏕️</span> Rincian Pemesanan Spot
+                <div class="ec-card p-6">
+                    <h2 class="text-base font-bold text-[#141c19] mb-4 flex items-center gap-2">
+                        <span class="text-[#144533]" id="icon-spot"></span>
+                        Rincian pemesanan spot
                     </h2>
                     <div id="booking-summary" class="space-y-3 text-sm"></div>
                 </div>
 
-                <!-- Add-on Items if any -->
-                <div id="addons-section" class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl hidden">
-                    <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                        <span class="text-amber-400">🎒</span> Perlengkapan Tambahan (Add-on)
+                <div id="addons-section" class="ec-card p-6 hidden">
+                    <h2 class="text-base font-bold text-[#141c19] mb-3 flex items-center gap-2">
+                        <span class="text-[#144533]" id="icon-addons"></span>
+                        Perlengkapan tambahan
                     </h2>
-                    <div id="addons-summary" class="space-y-2.5 text-sm divide-y divide-stone-800/80"></div>
+                    <div id="addons-summary" class="space-y-2.5 text-sm divide-y divide-[#14221c]/10"></div>
                 </div>
 
-                <!-- Metode Pembayaran -->
-                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xl">
-                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <span class="text-amber-400">💳</span> Pilih Metode Pembayaran
-                    </h2>
-                    <div class="space-y-3">
-                        <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-stone-800 cursor-pointer hover:border-amber-500/50 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5">
-                            <input type="radio" name="payment" value="qris" class="w-4 h-4 text-amber-500 accent-amber-500" checked>
+                <fieldset class="ec-card p-6">
+                    <legend class="text-base font-bold text-[#141c19] mb-4 flex items-center gap-2 float-left w-full">
+                        <span class="text-[#144533]" id="icon-pay"></span>
+                        Pilih metode pembayaran
+                    </legend>
+                    <div class="space-y-3 clear-both">
+                        <label class="flex items-center gap-4 p-4 rounded-xl border border-[#14221c]/15 bg-[#f7f9f8] cursor-pointer hover:border-[#144533]/40 transition-colors has-[:checked]:border-[#144533] has-[:checked]:bg-[#eaf0ec]/60">
+                            <input type="radio" name="payment" value="qris" class="w-4 h-4 accent-[#144533]" checked>
                             <div class="flex-1">
-                                <div class="font-bold text-white text-sm">QRIS (Scan Otomatis & Instan)</div>
-                                <div class="text-xs text-stone-400">Bisa di-scan menggunakan GoPay, OVO, Dana, BCA Mobile, dll.</div>
+                                <div class="font-semibold text-[#141c19] text-sm">QRIS</div>
+                                <div class="text-xs text-[#66756e]">Scan dengan GoPay, OVO, Dana, atau mobile banking</div>
                             </div>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Instan</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#ecfdf3] text-[#15803d] border border-[#bbf7d0]">Instan</span>
                         </label>
 
-                        <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-stone-800 cursor-pointer hover:border-amber-500/50 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5">
-                            <input type="radio" name="payment" value="bank" class="w-4 h-4 text-amber-500 accent-amber-500">
+                        <label class="flex items-center gap-4 p-4 rounded-xl border border-[#14221c]/15 bg-[#f7f9f8] cursor-pointer hover:border-[#144533]/40 transition-colors has-[:checked]:border-[#144533] has-[:checked]:bg-[#eaf0ec]/60">
+                            <input type="radio" name="payment" value="bank" class="w-4 h-4 accent-[#144533]">
                             <div class="flex-1">
-                                <div class="font-bold text-white text-sm">Transfer Virtual Account (Bank)</div>
-                                <div class="text-xs text-stone-400">BCA, Mandiri, BRI, BNI (Konfirmasi Otomatis)</div>
+                                <div class="font-semibold text-[#141c19] text-sm">Transfer virtual account</div>
+                                <div class="text-xs text-[#66756e]">BCA, Mandiri, BRI, BNI dengan konfirmasi otomatis</div>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-stone-800 cursor-pointer hover:border-amber-500/50 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5">
-                            <input type="radio" name="payment" value="ewallet" class="w-4 h-4 text-amber-500 accent-amber-500">
+                        <label class="flex items-center gap-4 p-4 rounded-xl border border-[#14221c]/15 bg-[#f7f9f8] cursor-pointer hover:border-[#144533]/40 transition-colors has-[:checked]:border-[#144533] has-[:checked]:bg-[#eaf0ec]/60">
+                            <input type="radio" name="payment" value="ewallet" class="w-4 h-4 accent-[#144533]">
                             <div class="flex-1">
-                                <div class="font-bold text-white text-sm">E-Wallet Direct</div>
-                                <div class="text-xs text-stone-400">GoPay, ShopeePay, DANA, OVO</div>
+                                <div class="font-semibold text-[#141c19] text-sm">E-wallet direct</div>
+                                <div class="text-xs text-[#66756e]">GoPay, ShopeePay, DANA, OVO</div>
                             </div>
                         </label>
                     </div>
-                </div>
+                </fieldset>
             </div>
 
             <!-- Right: Billing Breakdown & Checkout Action -->
             <div class="lg:col-span-5">
-                <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-7 sticky top-28 shadow-xl space-y-6">
-                    <h3 class="text-lg font-bold text-white border-b border-stone-800 pb-3">Ringkasan Biaya</h3>
+                <div class="ec-card p-6 sticky top-8 space-y-6">
+                    <h2 class="text-base font-bold text-[#141c19] border-b border-[#14221c]/10 pb-3">Ringkasan biaya</h2>
 
                     <div class="space-y-3 text-sm">
-                        <div class="flex justify-between text-stone-400">
-                            <span>Sewa Lahan / Spot (<span id="summary-nights">0</span> malam):</span>
-                            <span id="subtotal-campsite" class="text-white font-medium">Rp 0</span>
+                        <div class="flex justify-between text-[#43514a]">
+                            <span>Sewa lahan (<span id="summary-nights" class="font-mono tabular-nums">0</span> malam)</span>
+                            <span id="subtotal-campsite" class="text-[#141c19] font-semibold font-mono tabular-nums">Rp 0</span>
                         </div>
-                        <div class="flex justify-between text-stone-400">
-                            <span>Sewa Perlengkapan:</span>
-                            <span id="subtotal-addons" class="text-white font-medium">Rp 0</span>
+                        <div class="flex justify-between text-[#43514a]">
+                            <span>Sewa perlengkapan</span>
+                            <span id="subtotal-addons" class="text-[#141c19] font-semibold font-mono tabular-nums">Rp 0</span>
                         </div>
-                        <div class="flex justify-between text-stone-400">
-                            <span>Biaya Layanan & Pemeliharaan:</span>
-                            <span class="text-white font-medium">Rp 5.000</span>
+                        <div class="flex justify-between text-[#43514a]">
+                            <span>Biaya layanan</span>
+                            <span class="text-[#141c19] font-semibold font-mono tabular-nums">Rp 5.000</span>
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-stone-800 flex justify-between items-baseline">
-                        <span class="font-bold text-white text-base">Total Tagihan:</span>
-                        <span id="grand-total" class="text-2xl font-extrabold text-amber-400">Rp 0</span>
+                    <div class="pt-4 border-t border-[#14221c]/10 flex justify-between items-baseline">
+                        <span class="font-bold text-[#141c19] text-base">Total tagihan</span>
+                        <span id="grand-total" class="text-2xl font-bold font-mono tabular-nums text-[#144533]">Rp 0</span>
                     </div>
 
-                    <div class="p-3.5 rounded-xl bg-stone-950 border border-stone-800/80 text-xs text-stone-400 space-y-1">
-                        <p class="font-semibold text-stone-300">🛡️ Jaminan EcoCamp Resmi</p>
-                        <p>Tiket langsung dikonfirmasi dengan struk digital berkode booking unik.</p>
+                    <div class="p-3.5 rounded-xl bg-[#f4f7f5] border border-[#144533]/15 text-xs text-[#43514a] flex items-start gap-2.5">
+                        <span class="text-[#144533] mt-0.5 flex-shrink-0" id="icon-shield"></span>
+                        <div>
+                            <p class="font-semibold text-[#141c19] mb-0.5">Jaminan EcoCamp</p>
+                            <p>Tiket langsung dikonfirmasi dengan struk digital berkode booking unik.</p>
+                        </div>
                     </div>
 
-                    <button type="button" onclick="confirmPayment()" class="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-400 font-extrabold text-stone-950 transition-all shadow-lg shadow-amber-950/40 hover:scale-[1.02] active:scale-[0.98] text-center cursor-pointer">
-                        Bayar Sekarang & Konfirmasi
+                    <button type="button" onclick="confirmPayment()" class="ec-btn-primary w-full py-3.5 text-sm sm:text-base text-center cursor-pointer">
+                        Bayar sekarang &amp; konfirmasi
                     </button>
 
                     <div class="text-center">
-                        <a href="campsites.html" class="text-xs text-stone-500 hover:text-stone-400 transition-colors">&larr; Batal dan cari lokasi lain</a>
+                        <a href="campsites.html" class="text-xs text-[#66756e] hover:text-[#141c19] transition-colors">&larr; Batal dan cari lokasi lain</a>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <script src="app.js"></script>
     <script>
+        document.getElementById('icon-spot').innerHTML = getIconSvg('tent', 18);
+        document.getElementById('icon-addons').innerHTML = getIconSvg('pack', 18);
+        document.getElementById('icon-pay').innerHTML = getIconSvg('card', 18);
+        document.getElementById('icon-shield').innerHTML = getIconSvg('shield', 16);
+
         const user = getCurrentUser();
         if (!user) {
-            alert('Silakan login terlebih dahulu.');
+            alert('Silakan masuk terlebih dahulu.');
             window.location.href = 'login.html';
         }
 
@@ -134,34 +147,31 @@
             window.location.href = 'campsites.html';
         }
 
-        // Render spot summary
         const summary = document.getElementById('booking-summary');
         summary.innerHTML = `
-            <div class="flex justify-between"><span class="text-stone-400">Nama Spot:</span><span class="font-semibold text-white">${booking.campsite}</span></div>
-            <div class="flex justify-between"><span class="text-stone-400">Lokasi:</span><span class="text-stone-300">${booking.location}</span></div>
-            <div class="flex justify-between"><span class="text-stone-400">Check-in:</span><span class="text-white">${new Date(booking.checkIn).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-            <div class="flex justify-between"><span class="text-stone-400">Check-out:</span><span class="text-white">${new Date(booking.checkOut).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-            <div class="flex justify-between"><span class="text-stone-400">Durasi:</span><span class="text-white font-medium">${booking.nights} malam</span></div>
-            <div class="flex justify-between"><span class="text-stone-400">Tarif Spot per Malam:</span><span class="text-white">${formatIDR(booking.pricePerNight)}</span></div>
+            <div class="flex justify-between"><span class="text-[#66756e]">Nama spot</span><span class="font-semibold text-[#141c19]">${booking.campsite}</span></div>
+            <div class="flex justify-between"><span class="text-[#66756e]">Lokasi</span><span class="text-[#43514a]">${booking.location}</span></div>
+            <div class="flex justify-between"><span class="text-[#66756e]">Check-in</span><span class="text-[#141c19] font-medium tabular-nums">${new Date(booking.checkIn).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+            <div class="flex justify-between"><span class="text-[#66756e]">Check-out</span><span class="text-[#141c19] font-medium tabular-nums">${new Date(booking.checkOut).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+            <div class="flex justify-between"><span class="text-[#66756e]">Durasi</span><span class="text-[#141c19] font-medium font-mono tabular-nums">${booking.nights} malam</span></div>
+            <div class="flex justify-between"><span class="text-[#66756e]">Tarif per malam</span><span class="text-[#141c19] font-medium font-mono tabular-nums">${formatIDR(booking.pricePerNight)}</span></div>
         `;
 
-        // Render addons if any
         const addOnsSection = document.getElementById('addons-section');
         const addOnsSummary = document.getElementById('addons-summary');
         if (booking.addOns && booking.addOns.length > 0) {
             addOnsSection.classList.remove('hidden');
             addOnsSummary.innerHTML = booking.addOns.map(a => `
-                <div class="pt-2 flex justify-between items-center text-xs">
+                <div class="pt-2.5 flex justify-between items-center text-xs">
                     <div>
-                        <span class="font-medium text-white">${a.name}</span>
-                        <span class="text-stone-400"> (${a.qty} × ${formatIDR(a.price)})</span>
+                        <span class="font-semibold text-[#141c19]">${a.name}</span>
+                        <span class="text-[#66756e] font-mono tabular-nums"> (${a.qty} × ${formatIDR(a.price)})</span>
                     </div>
-                    <span class="font-bold text-amber-400">${formatIDR(a.subtotal)}</span>
+                    <span class="font-mono tabular-nums font-semibold text-[#144533]">${formatIDR(a.subtotal)}</span>
                 </div>
             `).join('');
         }
 
-        // Totals
         const adminFee = 5000;
         const subtotalCampsite = booking.subtotalCampsite || (booking.nights * booking.pricePerNight);
         const subtotalAddOns = booking.subtotalAddOns || 0;
@@ -175,15 +185,19 @@
         function confirmPayment() {
             const methodInput = document.querySelector('input[name="payment"]:checked');
             const method = methodInput ? methodInput.value : 'qris';
-            
+
             const randomCode = 'ECO-' + Math.floor(10000 + Math.random() * 90000);
             const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            const matchedCamp = campsites.find(c => Number(c.id) === Number(booking.campsiteId));
 
             const newBooking = {
                 id: Date.now(),
                 bookingCode: randomCode,
                 userId: user.id,
                 userName: user.name,
+                ownerId: booking.ownerId || matchedCamp?.ownerId || null,
+                ownerName: booking.ownerName || matchedCamp?.ownerName || 'Mitra EcoCamp',
                 campsiteId: booking.campsiteId,
                 campsite: booking.campsite,
                 location: booking.location,

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Profil Saya - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body class="antialiased selection:bg-[#144533] selection:text-white">
+
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
+                EcoCamp
+            </a>
+            <div class="flex items-center gap-3 text-sm">
+                <a href="user-dashboard.html" class="ec-btn-secondary px-3.5 py-1.5 text-sm">Pesanan saya</a>
+                <button type="button" onclick="logoutUser()" class="ec-btn-danger px-3.5 py-1.5 text-sm cursor-pointer">Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-8 pb-20 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 ec-enter">
+        <!-- Profile Header Card -->
+        <section class="ec-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="flex items-center gap-4 min-w-0">
+                <div id="profile-avatar" class="w-16 h-16 rounded-2xl bg-[#eaf0ec] border border-[#144533]/20 flex items-center justify-center text-lg font-bold text-[#144533] flex-shrink-0">
+                    EC
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 id="profile-heading" class="text-xl sm:text-2xl font-bold text-[#141c19] truncate">Profil pengguna</h1>
+                        <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#eaf0ec] text-[#144533] border border-[#144533]/15">Camper</span>
+                    </div>
+                    <p id="profile-email-display" class="text-sm text-[#43514a] truncate mt-0.5"></p>
+                    <p id="profile-meta-display" class="text-xs text-[#66756e] font-mono tabular-nums mt-1"></p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+                <a id="profile-dash-link" href="user-dashboard.html" class="ec-btn-secondary px-4 py-2 text-sm">
+                    Riwayat pesanan
+                </a>
+                <button type="button" onclick="logoutUser()" class="ec-btn-danger px-4 py-2 text-sm cursor-pointer">
+                    Keluar
+                </button>
+            </div>
+        </section>
+
+        <!-- Booking / Operational Summary -->
+        <section id="booking-summary-section" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a id="sum-card-1" href="user-dashboard.html?tab=ongoing" class="ec-card ec-card-interactive p-5">
+                <span id="sum-label-1" class="text-xs font-semibold text-[#66756e]">Sedang ongoing</span>
+                <p id="count-ongoing" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#b45309] mt-1.5">0</p>
+                <span id="sum-sub-1" class="text-xs text-[#43514a] mt-1 block">Sedang menginap &amp; terjadwal</span>
+            </a>
+            <a id="sum-card-2" href="user-dashboard.html?tab=completed" class="ec-card ec-card-interactive p-5">
+                <span id="sum-label-2" class="text-xs font-semibold text-[#66756e]">Sudah selesai</span>
+                <p id="count-completed" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#15803d] mt-1.5">0</p>
+                <span id="sum-sub-2" class="text-xs text-[#43514a] mt-1 block">Trip selesai check-out</span>
+            </a>
+            <a id="sum-card-3" href="user-dashboard.html?tab=canceled" class="ec-card ec-card-interactive p-5">
+                <span id="sum-label-3" class="text-xs font-semibold text-[#66756e]">Dibatalkan</span>
+                <p id="count-canceled" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#144533] mt-1.5">0</p>
+                <span id="sum-sub-3" class="text-xs text-[#43514a] mt-1 block">Reservasi dibatalkan</span>
+            </a>
+        </section>
+
+        <!-- Edit Profile Form -->
+        <section class="ec-card p-6 sm:p-7">
+            <h2 id="edit-heading" class="text-lg font-bold text-[#141c19] mb-1">Informasi profil</h2>
+            <p class="text-xs text-[#66756e] mb-6">Perubahan disimpan langsung di browser Anda.</p>
+
+            <form id="profile-form" aria-labelledby="edit-heading" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prof-name" class="block text-xs font-semibold text-[#43514a] mb-1.5">Nama lengkap</label>
+                        <input type="text" id="prof-name" name="name" required autocomplete="name" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label for="prof-email" class="block text-xs font-semibold text-[#43514a] mb-1.5">Email</label>
+                        <input type="email" id="prof-email" name="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+                </div>
+
+                <div id="prof-biz-wrap" class="hidden">
+                    <label for="prof-biz" class="block text-xs font-semibold text-[#144533] mb-1.5">Nama usaha / pengelola camp (tampil ke publik)</label>
+                    <input type="text" id="prof-biz" name="businessName" placeholder="Contoh: Mitra Wisata Alam Jawa Barat" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prof-phone" class="block text-xs font-semibold text-[#43514a] mb-1.5">No. WhatsApp / HP</label>
+                        <input type="tel" id="prof-phone" name="phone" autocomplete="tel" placeholder="0812xxxxxxxx" class="ec-input w-full px-3.5 py-2.5 text-sm font-mono tabular-nums">
+                    </div>
+                    <div>
+                        <label for="prof-city" class="block text-xs font-semibold text-[#43514a] mb-1.5">Kota asal</label>
+                        <input type="text" id="prof-city" name="city" placeholder="Contoh: Bandung" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prof-bio" class="block text-xs font-semibold text-[#43514a] mb-1.5">Catatan / preferensi camping</label>
+                    <textarea id="prof-bio" name="bio" rows="3" placeholder="Misal: lebih suka lokasi hutan pinus dengan akses listrik 220V" class="ec-input w-full px-3.5 py-2.5 text-sm"></textarea>
+                </div>
+
+                <div class="pt-4 border-t border-[#14221c]/10">
+                    <h3 class="text-sm font-bold text-[#141c19] mb-1">Ubah password</h3>
+                    <p class="text-xs text-[#66756e] mb-3">Kosongkan jika tidak ingin mengganti password saat ini.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="prof-pass" class="block text-xs font-semibold text-[#43514a] mb-1.5">Password baru</label>
+                            <input type="password" id="prof-pass" name="newPassword" minlength="6" autocomplete="new-password" placeholder="Min. 6 karakter" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="prof-pass-confirm" class="block text-xs font-semibold text-[#43514a] mb-1.5">Konfirmasi password baru</label>
+                            <input type="password" id="prof-pass-confirm" name="confirmPassword" minlength="6" autocomplete="new-password" placeholder="Ulangi password baru" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <p id="prof-status" role="status" aria-live="polite" class="text-xs min-h-[16px]"></p>
+
+                <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+                    <button type="submit" class="ec-btn-primary px-5 py-2.5 text-sm cursor-pointer">
+                        Simpan perubahan
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const currentUser = requireAuth();
+
+        function initialsFrom(name) {
+            if (!name) return 'EC';
+            const parts = name.trim().split(/\s+/);
+            return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+        }
+
+        function renderProfile(u) {
+            document.getElementById('profile-avatar').textContent = initialsFrom(u.name);
+            document.getElementById('profile-heading').textContent = u.name;
+            document.getElementById('profile-role-badge').textContent = getRoleLabel(u.role);
+            document.getElementById('profile-email-display').textContent = u.email;
+            const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) : '2026';
+            document.getElementById('profile-meta-display').textContent = `${u.businessName ? u.businessName + ' · ' : ''}${u.city ? u.city + ' · ' : ''}Bergabung ${joined}`;
+
+            const dashLink = document.getElementById('profile-dash-link');
+            dashLink.href = getDashboardHref(u);
+            dashLink.textContent = u.role === 'admin' ? 'Panel admin' : (u.role === 'owner' ? 'Panel mitra' : 'Pesanan saya');
+
+            const bizWrap = document.getElementById('prof-biz-wrap');
+            const bizInput = document.getElementById('prof-biz');
+            bizWrap.classList.toggle('hidden', u.role !== 'owner');
+            bizInput.value = u.businessName || '';
+
+            document.getElementById('prof-name').value = u.name || '';
+            document.getElementById('prof-email').value = u.email || '';
+            document.getElementById('prof-phone').value = u.phone || '';
+            document.getElementById('prof-city').value = u.city || '';
+            document.getElementById('prof-bio').value = u.bio || '';
+
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+
+            if (u.role === 'admin') {
+                const pendingSpots = campsites.filter(c => c.approvalStatus === 'pending').length;
+                const validBookings = bookings.filter(b => b.status !== 'Canceled').length;
+                const approvedSpots = campsites.filter(isCampsiteApproved).length;
+                document.getElementById('sum-card-1').href = 'admin-dashboard.html#approval-section';
+                document.getElementById('sum-label-1').textContent = 'Antrean verifikasi';
+                document.getElementById('count-ongoing').textContent = pendingSpots;
+                document.getElementById('sum-sub-1').textContent = 'Spot menunggu approval';
+
+                document.getElementById('sum-card-2').href = 'admin-dashboard.html#bookings-section';
+                document.getElementById('sum-label-2').textContent = 'Transaksi valid';
+                document.getElementById('count-completed').textContent = validBookings;
+                document.getElementById('sum-sub-2').textContent = 'Pesanan aktif lintas mitra';
+
+                document.getElementById('sum-card-3').href = 'admin-dashboard.html#spots-section';
+                document.getElementById('sum-label-3').textContent = 'Spot tayang';
+                document.getElementById('count-canceled').textContent = approvedSpots;
+                document.getElementById('sum-sub-3').textContent = 'Terpublikasi di katalog';
+            } else if (u.role === 'owner') {
+                const ownerSpots = getOwnerCampsites(u.id);
+                const ownerBookings = getOwnerBookings(u.id);
+                let ongoing = 0, completed = 0;
+                ownerBookings.forEach(b => {
+                    const st = getBookingState(b).key;
+                    if (st === 'ongoing') ongoing++;
+                    else if (st === 'completed') completed++;
+                });
+                document.getElementById('sum-card-1').href = 'owner-dashboard.html#bookings-section';
+                document.getElementById('sum-label-1').textContent = 'Tamu ongoing';
+                document.getElementById('count-ongoing').textContent = ongoing;
+                document.getElementById('sum-sub-1').textContent = 'Menunggu check-in & menginap';
+
+                document.getElementById('sum-card-2').href = 'owner-dashboard.html#bookings-section';
+                document.getElementById('sum-label-2').textContent = 'Check-out selesai';
+                document.getElementById('count-completed').textContent = completed;
+                document.getElementById('sum-sub-2').textContent = 'Tamu selesai menginap';
+
+                document.getElementById('sum-card-3').href = 'owner-dashboard.html#spots-section';
+                document.getElementById('sum-label-3').textContent = 'Lokasi dikelola';
+                document.getElementById('count-canceled').textContent = ownerSpots.length;
+                document.getElementById('sum-sub-3').textContent = 'Spot milik akun mitra ini';
+            } else {
+                const myBookings = bookings.filter(b => b.userId === u.id || b.userName === u.name);
+                let ongoing = 0, completed = 0, canceled = 0;
+                myBookings.forEach(b => {
+                    const st = getBookingState(b).key;
+                    if (st === 'ongoing') ongoing++;
+                    else if (st === 'completed') completed++;
+                    else if (st === 'canceled') canceled++;
+                });
+                document.getElementById('count-ongoing').textContent = ongoing;
+                document.getElementById('count-completed').textContent = completed;
+                document.getElementById('count-canceled').textContent = canceled;
+            }
+        }
+
+        if (currentUser) {
+            renderProfile(currentUser);
+
+            document.getElementById('profile-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const statusEl = document.getElementById('prof-status');
+                statusEl.textContent = '';
+
+                const newPassword = document.getElementById('prof-pass').value;
+                const confirmPassword = document.getElementById('prof-pass-confirm').value;
+                if (newPassword && newPassword !== confirmPassword) {
+                    statusEl.className = 'text-xs text-[#b91c1c] min-h-[16px]';
+                    statusEl.textContent = 'Konfirmasi password baru tidak cocok.';
+                    return;
+                }
+
+                const res = updateUserProfile({
+                    name: document.getElementById('prof-name').value,
+                    email: document.getElementById('prof-email').value,
+                    phone: document.getElementById('prof-phone').value,
+                    city: document.getElementById('prof-city').value,
+                    bio: document.getElementById('prof-bio').value,
+                    businessName: document.getElementById('prof-biz').value,
+                    newPassword
+                });
+
+                if (!res.ok) {
+                    statusEl.className = 'text-xs text-[#b91c1c] min-h-[16px]';
+                    statusEl.textContent = res.error;
+                    return;
+                }
+
+                document.getElementById('prof-pass').value = '';
+                document.getElementById('prof-pass-confirm').value = '';
+                renderProfile(res.user);
+                statusEl.className = 'text-xs text-[#15803d] font-medium min-h-[16px]';
+                statusEl.textContent = 'Profil berhasil disimpan.';
+            });
+        }
+    </script>
+</body>
+</html>

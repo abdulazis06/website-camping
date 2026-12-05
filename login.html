@@ -3,71 +3,324 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - EcoCamp</title>
+    <meta name="color-scheme" content="light">
+    <title>Masuk &amp; Daftar Akun - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-stone-950 text-stone-100 flex items-center justify-center min-h-screen px-6 selection:bg-amber-500 selection:text-stone-950">
-    <div class="w-full max-w-md bg-stone-900 border border-stone-800 rounded-3xl p-8 shadow-2xl">
-        <div class="text-center mb-8">
-            <a href="index.html" class="text-2xl font-bold text-amber-400">EcoCamp</a>
-            <h1 class="text-2xl font-bold mt-4">Masuk ke Akun</h1>
-            <p class="text-stone-400 text-sm mt-1">Pilih role untuk demo instan atau masuk</p>
+<body class="flex items-center justify-center min-h-screen px-6 py-8 selection:bg-[#144533] selection:text-white">
+    <main class="w-full max-w-md ec-card p-6 sm:p-7 ec-enter">
+        <div class="text-center mb-5">
+            <a href="index.html" class="inline-flex items-center gap-2 text-lg font-bold text-[#141c19]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
+                EcoCamp
+            </a>
+            <h1 id="auth-heading" class="text-2xl font-bold mt-3 text-[#141c19]">Masuk ke akun</h1>
+            <p id="auth-sub" class="text-[#66756e] text-sm mt-1">Masuk sebagai Camper, Mitra Owner, atau Admin Platform</p>
         </div>
 
-        <form id="login-form" class="space-y-5">
+        <!-- Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#f2f5f3] border border-[#14221c]/10 mb-6" role="tablist" aria-label="Pilih mode autentikasi">
+            <button type="button" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login" onclick="switchMode('login')" class="py-2 rounded-lg text-sm font-semibold transition-colors bg-white text-[#141c19] shadow-sm cursor-pointer">
+                Masuk
+            </button>
+            <button type="button" id="tab-signup" role="tab" aria-selected="false" aria-controls="panel-signup" onclick="switchMode('signup')" class="py-2 rounded-lg text-sm font-medium transition-colors text-[#66756e] hover:text-[#141c19] cursor-pointer">
+                Daftar akun
+            </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" class="space-y-4">
             <div>
-                <label class="block text-sm font-medium text-stone-300 mb-2">Email</label>
-                <input type="email" id="email" required value="user@ecocamp.com" class="w-full px-4 py-3 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white">
+                <label for="login-email" class="block text-xs font-semibold text-[#43514a] mb-1.5">Email</label>
+                <input
+                    type="email"
+                    id="login-email"
+                    name="email"
+                    required
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="nama@email.com"
+                    class="ec-input w-full px-3.5 py-2.5 text-sm"
+                >
             </div>
             <div>
-                <label class="block text-sm font-medium text-stone-300 mb-2">Simulasi Masuk Sebagai</label>
-                <select id="role-select" class="w-full px-4 py-3 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 focus:outline-none text-white">
-                    <option value="user">User / Camper (user@ecocamp.com)</option>
-                    <option value="admin">Administrator (admin@ecocamp.com)</option>
-                </select>
+                <label for="login-password" class="block text-xs font-semibold text-[#43514a] mb-1.5">Password</label>
+                <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Masukkan password"
+                    class="ec-input w-full px-3.5 py-2.5 text-sm"
+                >
             </div>
-            <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-bold text-stone-950 transition-all shadow-lg shadow-amber-950">
-                Masuk Sekarang
+
+            <p id="login-error" role="status" aria-live="polite" class="text-xs text-[#b91c1c] min-h-[16px]"></p>
+
+            <button type="submit" class="ec-btn-primary w-full py-3 text-sm cursor-pointer">
+                Masuk sekarang
+            </button>
+
+            <div class="pt-4 border-t border-[#14221c]/10 space-y-2.5">
+                <p class="text-xs text-[#66756e]">Akses demo instan (tanpa database server)</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="quickDemo('user')" class="ec-btn-secondary py-2 px-2.5 text-xs cursor-pointer">
+                        Demo Camper
+                    </button>
+                    <button type="button" onclick="quickDemo('owner')" class="ec-btn-secondary py-2 px-2.5 text-xs cursor-pointer">
+                        Demo Owner
+                    </button>
+                    <button type="button" onclick="quickDemo('admin')" class="ec-btn-secondary py-2 px-2.5 text-xs cursor-pointer">
+                        Demo Admin
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" class="space-y-3 hidden">
+            <div>
+                <span class="block text-xs font-semibold text-[#43514a] mb-1.5">Daftar sebagai</span>
+                <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Pilih peran akun">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#14221c]/15 bg-[#f7f9f8] cursor-pointer text-xs text-[#43514a] has-[:checked]:border-[#144533] has-[:checked]:bg-[#eaf0ec] has-[:checked]:text-[#144533] has-[:checked]:font-semibold">
+                        <input type="radio" name="signup-role" value="user" class="accent-[#144533]" checked>
+                        <span>Camper (Penyewa)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#14221c]/15 bg-[#f7f9f8] cursor-pointer text-xs text-[#43514a] has-[:checked]:border-[#144533] has-[:checked]:bg-[#eaf0ec] has-[:checked]:text-[#144533] has-[:checked]:font-semibold">
+                        <input type="radio" name="signup-role" value="owner" class="accent-[#144533]">
+                        <span>Mitra Pemilik Camp</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                <label for="signup-name" class="block text-xs font-semibold text-[#43514a] mb-1.5">Nama lengkap</label>
+                <input
+                    type="text"
+                    id="signup-name"
+                    name="name"
+                    required
+                    autocomplete="name"
+                    placeholder="Contoh: Raka Pratama"
+                    class="ec-input w-full px-3.5 py-2.5 text-sm"
+                >
+            </div>
+            <div id="owner-signup-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-[#f4f7f5] border border-[#144533]/20">
+                <div>
+                    <label for="signup-biz" class="block text-xs font-semibold text-[#144533] mb-1.5">Nama pengelola / usaha</label>
+                    <input
+                        type="text"
+                        id="signup-biz"
+                        name="businessName"
+                        placeholder="Contoh: Lembah Hijau Camp"
+                        class="ec-input w-full px-3 py-2 text-sm"
+                    >
+                </div>
+                <div>
+                    <label for="signup-city" class="block text-xs font-semibold text-[#43514a] mb-1.5">Kota / Kabupaten</label>
+                    <input
+                        type="text"
+                        id="signup-city"
+                        name="city"
+                        placeholder="Contoh: Kab. Garut"
+                        class="ec-input w-full px-3 py-2 text-sm"
+                    >
+                </div>
+            </div>
+            <div>
+                <label for="signup-email" class="block text-xs font-semibold text-[#43514a] mb-1.5">Email</label>
+                <input
+                    type="email"
+                    id="signup-email"
+                    name="email"
+                    required
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="nama@email.com"
+                    class="ec-input w-full px-3.5 py-2.5 text-sm"
+                >
+            </div>
+            <div>
+                <label for="signup-phone" class="block text-xs font-semibold text-[#43514a] mb-1.5">No. WhatsApp / HP</label>
+                <input
+                    type="tel"
+                    id="signup-phone"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    placeholder="0812xxxxxxxx"
+                    class="ec-input w-full px-3.5 py-2.5 text-sm font-mono tabular-nums"
+                >
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="signup-password" class="block text-xs font-semibold text-[#43514a] mb-1.5">Password</label>
+                    <input
+                        type="password"
+                        id="signup-password"
+                        name="password"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                        placeholder="Min. 6 karakter"
+                        class="ec-input w-full px-3.5 py-2.5 text-sm"
+                    >
+                </div>
+                <div>
+                    <label for="signup-confirm" class="block text-xs font-semibold text-[#43514a] mb-1.5">Konfirmasi</label>
+                    <input
+                        type="password"
+                        id="signup-confirm"
+                        name="confirm"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                        placeholder="Ulangi password"
+                        class="ec-input w-full px-3.5 py-2.5 text-sm"
+                    >
+                </div>
+            </div>
+
+            <p id="signup-error" role="status" aria-live="polite" class="text-xs text-[#b91c1c] min-h-[16px]"></p>
+
+            <button type="submit" class="ec-btn-primary w-full py-3 text-sm cursor-pointer">
+                Buat akun baru
             </button>
         </form>
-        <div class="mt-6 text-center text-sm text-stone-400">
-            <a href="index.html" class="hover:text-amber-400">&larr; Kembali ke Beranda</a>
+
+        <div class="mt-5 text-center text-sm text-[#66756e]">
+            <a href="index.html" class="hover:text-[#141c19] transition-colors">&larr; Kembali ke beranda</a>
         </div>
-    </div>
+    </main>
 
-    <script src="app.js"></script>
     <script>
-        const roleSelect = document.getElementById('role-select');
-        const emailInput = document.getElementById('email');
+        const params = new URLSearchParams(window.location.search);
+        const nextUrl = params.get('next');
 
-        roleSelect.addEventListener('change', (e) => {
-            if (e.target.value === 'admin') {
-                emailInput.value = 'admin@ecocamp.com';
-            } else {
-                emailInput.value = 'user@ecocamp.com';
-            }
-        });
+        const tabLogin = document.getElementById('tab-login');
+        const tabSignup = document.getElementById('tab-signup');
+        const panelLogin = document.getElementById('panel-login');
+        const panelSignup = document.getElementById('panel-signup');
+        const heading = document.getElementById('auth-heading');
+        const sub = document.getElementById('auth-sub');
 
-        document.getElementById('login-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('email').value;
-            const role = document.getElementById('role-select').value;
-            const users = JSON.parse(localStorage.getItem('users')) || [];
-            let user = users.find(u => u.email === email);
-            if (!user) {
-                user = { id: Date.now(), name: email.split('@')[0], email, role };
-                users.push(user);
-                localStorage.setItem('users', JSON.stringify(users));
-            } else {
-                user.role = role;
+        function redirectAfterAuth(user) {
+            if (nextUrl && !nextUrl.startsWith('http') && !nextUrl.startsWith('login.html')) {
+                window.location.href = nextUrl;
+                return;
             }
-            localStorage.setItem('currentUser', JSON.stringify(user));
             if (user.role === 'admin') {
                 window.location.href = 'admin-dashboard.html';
+            } else if (user.role === 'owner') {
+                window.location.href = 'owner-dashboard.html';
             } else {
-                window.location.href = 'user-dashboard.html';
+                window.location.href = 'profile.html';
             }
+        }
+
+        function switchMode(mode) {
+            const isSignup = mode === 'signup';
+            tabLogin.setAttribute('aria-selected', String(!isSignup));
+            tabSignup.setAttribute('aria-selected', String(isSignup));
+            tabLogin.className = !isSignup
+                ? 'py-2 rounded-lg text-sm font-semibold transition-colors bg-white text-[#141c19] shadow-sm cursor-pointer'
+                : 'py-2 rounded-lg text-sm font-medium transition-colors text-[#66756e] hover:text-[#141c19] cursor-pointer';
+            tabSignup.className = isSignup
+                ? 'py-2 rounded-lg text-sm font-semibold transition-colors bg-white text-[#141c19] shadow-sm cursor-pointer'
+                : 'py-2 rounded-lg text-sm font-medium transition-colors text-[#66756e] hover:text-[#141c19] cursor-pointer';
+
+            panelLogin.classList.toggle('hidden', isSignup);
+            panelSignup.classList.toggle('hidden', !isSignup);
+            heading.textContent = isSignup ? 'Buat akun EcoCamp' : 'Masuk ke akun';
+            sub.textContent = isSignup
+                ? 'Pilih akun Camper untuk memesan atau Mitra untuk mengelola lokasi camp'
+                : 'Masuk sebagai Camper, Mitra Owner, atau Admin Platform';
+        }
+
+        window.quickDemo = function(role) {
+            const demoProfiles = {
+                admin: { id: 2, name: 'Admin Eksekutif', email: 'admin@ecocamp.com', password: 'admin123', role: 'admin', phone: '08111222333', city: 'Jakarta', bio: 'Pengelola operasional platform EcoCamp.' },
+                owner: { id: 3, name: 'Mitra Priangan Camp', email: 'owner@ecocamp.com', password: 'owner123', role: 'owner', businessName: 'Priangan Camp', phone: '081398765432', city: 'Bandung', bio: 'Mitra pengelola lahan camp Jawa Barat.' },
+                user:  { id: 1, name: 'Budi Santoso', email: 'user@ecocamp.com', password: 'user123', role: 'user', phone: '081234567890', city: 'Bandung', bio: 'Suka camping keluarga di kawasan hutan pinus dan pegunungan Jawa Barat.' }
+            };
+            const demo = demoProfiles[role] || demoProfiles.user;
+            let res = loginUser(demo.email, demo.password);
+            if (!res.ok) {
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const idx = users.findIndex(u => (u.email || '').toLowerCase() === demo.email);
+                const fallbackUser = { ...demo, createdAt: new Date().toISOString() };
+                if (idx !== -1) users[idx] = { ...users[idx], ...fallbackUser };
+                else users.push(fallbackUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(fallbackUser));
+                res = { ok: true, user: fallbackUser };
+            }
+            redirectAfterAuth(res.user);
+        };
+
+        const ownerFields = document.getElementById('owner-signup-fields');
+        const bizInput = document.getElementById('signup-biz');
+        document.querySelectorAll('input[name="signup-role"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isOwner = radio.value === 'owner' && radio.checked;
+                ownerFields.classList.toggle('hidden', !isOwner);
+                bizInput.required = isOwner;
+            });
         });
+
+        panelLogin.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.textContent = '';
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const res = loginUser(email, password);
+            if (!res.ok) {
+                errEl.textContent = res.error;
+                return;
+            }
+            redirectAfterAuth(res.user);
+        });
+
+        panelSignup.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('signup-error');
+            errEl.textContent = '';
+            const selectedRole = document.querySelector('input[name="signup-role"]:checked')?.value || 'user';
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const phone = document.getElementById('signup-phone').value;
+            const businessName = document.getElementById('signup-biz').value;
+            const city = document.getElementById('signup-city').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+
+            if (password !== confirm) {
+                errEl.textContent = 'Konfirmasi password tidak cocok.';
+                return;
+            }
+
+            const res = registerUser({ name, email, phone, password, role: selectedRole, businessName, city });
+            if (!res.ok) {
+                errEl.textContent = res.error;
+                return;
+            }
+            redirectAfterAuth(res.user);
+        });
+
+        if (params.get('mode') === 'signup') {
+            switchMode('signup');
+        }
     </script>
 </body>
 </html>

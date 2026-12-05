@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Dashboard Mitra Owner - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body class="antialiased selection:bg-[#144533] selection:text-white">
+
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
+                EcoCamp
+                <span class="text-xs bg-[#eaf0ec] text-[#144533] px-2 py-0.5 rounded-md border border-[#144533]/20 font-medium">Panel mitra</span>
+            </a>
+            <div class="flex items-center gap-4 text-sm">
+                <span id="owner-nav-name" class="text-[#43514a] hidden sm:inline-block"></span>
+                <button type="button" onclick="logoutUser()" class="ec-btn-danger px-3.5 py-1.5 text-sm cursor-pointer">Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-8 pb-20 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 ec-enter">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#141c19]">Dashboard Mitra Owner</h1>
+                    <span id="owner-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#eaf0ec] text-[#144533] border border-[#144533]/20">Pengelola Lokasi</span>
+                </div>
+                <p id="owner-subtitle" class="text-sm text-[#66756e] mt-1">Kelola lokasi milik Anda, verifikasi check-in tamu, dan balas ulasan pengunjung.</p>
+            </div>
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <a href="profile.html" class="ec-btn-secondary px-4 py-2 text-sm">Profil mitra</a>
+                <a href="#spot-form-card" class="ec-btn-primary px-4 py-2 text-sm">+ Ajukan lokasi baru</a>
+            </div>
+        </div>
+
+        <!-- KPI Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="ec-card p-5">
+                <h2 class="text-[#66756e] text-xs font-semibold">Pendapatan bersih mitra</h2>
+                <p id="stat-owner-net" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#144533] mt-2">Rp 0</p>
+                <span id="stat-owner-gross" class="text-[#66756e] text-xs mt-1 block font-mono tabular-nums">Bruto Rp 0 (potong fee platform)</span>
+            </div>
+            <div class="ec-card p-5">
+                <h2 class="text-[#66756e] text-xs font-semibold">Tamu &amp; booking masuk</h2>
+                <p id="stat-owner-bookings" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#141c19] mt-2">0</p>
+                <span id="stat-owner-ongoing" class="text-[#66756e] text-xs mt-1 block font-mono tabular-nums">0 ongoing · 0 check-in</span>
+            </div>
+            <div class="ec-card p-5">
+                <h2 class="text-[#66756e] text-xs font-semibold">Lokasi milik saya</h2>
+                <p id="stat-owner-spots" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#141c19] mt-2">0</p>
+                <span id="stat-owner-spots-meta" class="text-[#66756e] text-xs mt-1 block font-mono tabular-nums">0 tayang · 0 pending</span>
+            </div>
+            <div class="ec-card p-5">
+                <h2 class="text-[#66756e] text-xs font-semibold">Ulasan lokasi saya</h2>
+                <p id="stat-owner-reviews" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#141c19] mt-2">0</p>
+                <span id="stat-owner-reviews-meta" class="text-[#66756e] text-xs mt-1 block">Diskusi &amp; feedback tamu</span>
+            </div>
+        </div>
+
+        <!-- Owner Analytics Diagrams -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <section class="lg:col-span-7 ec-card p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-[#141c19]">Tren pendapatan bersih &amp; booking</h2>
+                        <p class="text-xs text-[#66756e]">Akumulasi pemasukan bersih per periode check-in di lokasi milik Anda</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-[#43514a]">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#144533]" aria-hidden="true"></span>Bersih mitra</span>
+                    </div>
+                </div>
+                <div id="owner-revenue-chart"></div>
+            </section>
+
+            <section class="lg:col-span-5 ec-card p-6 space-y-5">
+                <div>
+                    <h2 class="text-base font-bold text-[#141c19]">Komposisi lokasi &amp; okupansi hari ini</h2>
+                    <p class="text-xs text-[#66756e]">Distribusi tipe akomodasi serta keterisian kuota slot harian</p>
+                </div>
+                <div id="owner-category-donut"></div>
+                <div id="owner-occupancy-box" class="pt-4 border-t border-[#14221c]/10 space-y-2"></div>
+            </section>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left: Submit / Edit Own Spot -->
+            <div id="spot-form-card" class="lg:col-span-5 ec-card p-6 h-fit scroll-mt-8">
+                <div class="flex items-start justify-between gap-2 mb-1">
+                    <h2 id="form-heading" class="text-lg font-bold text-[#141c19]">Ajukan lokasi camp baru</h2>
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEditSpot()" class="hidden text-xs font-medium text-[#b91c1c] hover:underline cursor-pointer">Batal edit</button>
+                </div>
+                <p id="form-sub" class="text-xs text-[#66756e] mb-6">Lokasi baru akan ditinjau Admin Platform sebelum tayang ke publik.</p>
+
+                <form id="owner-spot-form" aria-labelledby="form-heading" class="space-y-4 text-sm">
+                    <div>
+                        <label for="camp-title" class="block text-[#43514a] text-xs font-semibold mb-1.5">Nama lokasi spot</label>
+                        <input type="text" id="camp-title" name="title" required placeholder="Contoh: Bukit Senja Camping Ground" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="camp-category" class="block text-[#43514a] text-xs font-semibold mb-1.5">Kategori</label>
+                            <select id="camp-category" name="category" class="ec-input ec-select w-full px-3 py-2.5 text-sm cursor-pointer">
+                                <option value="pitch">Kavling tenda (Pitch)</option>
+                                <option value="glamping">Glamping</option>
+                                <option value="campervan">Campervan spot</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="camp-capacity" class="block text-[#43514a] text-xs font-semibold mb-1.5">Kuota / hari</label>
+                            <input type="number" id="camp-capacity" name="capacity" required min="1" max="100" value="10" class="ec-input w-full px-3.5 py-2.5 text-sm font-mono tabular-nums">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="camp-province" class="block text-[#43514a] text-xs font-semibold mb-1.5">Provinsi</label>
+                            <select id="camp-province" name="province" class="ec-input ec-select w-full px-3 py-2.5 text-sm cursor-pointer">
+                                <option value="Banten">Banten</option>
+                                <option value="DKI Jakarta">DKI Jakarta</option>
+                                <option value="Jawa Barat" selected>Jawa Barat</option>
+                                <option value="Jawa Tengah">Jawa Tengah</option>
+                                <option value="DI Yogyakarta">DI Yogyakarta</option>
+                                <option value="Jawa Timur">Jawa Timur</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="camp-city" class="block text-[#43514a] text-xs font-semibold mb-1.5">Kota / Kabupaten</label>
+                            <input type="text" id="camp-city" name="city" required placeholder="Kab. Bandung" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="camp-price" class="block text-[#43514a] text-xs font-semibold mb-1.5">Tarif per malam (Rp)</label>
+                            <input type="number" id="camp-price" name="price" required min="10000" step="5000" placeholder="150000" class="ec-input w-full px-3.5 py-2.5 text-sm font-mono tabular-nums">
+                        </div>
+                        <div>
+                            <label for="camp-location" class="block text-[#43514a] text-xs font-semibold mb-1.5">Area / Kecamatan</label>
+                            <input type="text" id="camp-location" name="location" required placeholder="Pangalengan" class="ec-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="camp-image" class="block text-[#43514a] text-xs font-semibold mb-1.5">URL foto gambar</label>
+                        <input type="url" id="camp-image" name="image" required autocorrect="off" autocapitalize="none" spellcheck="false" value="https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80" class="ec-input w-full px-3.5 py-2.5 text-xs">
+                    </div>
+
+                    <div>
+                        <label for="camp-facilities" class="block text-[#43514a] text-xs font-semibold mb-1.5">Daftar fasilitas (pisahkan koma)</label>
+                        <input type="text" id="camp-facilities" name="facilities" value="Area Tenda, Toilet Bersih, Sumber Air, Listrik 220V" class="ec-input w-full px-3.5 py-2.5 text-xs">
+                    </div>
+
+                    <div>
+                        <label for="camp-desc" class="block text-[#43514a] text-xs font-semibold mb-1.5">Deskripsi singkat</label>
+                        <textarea id="camp-desc" name="desc" required rows="3" placeholder="Jelaskan daya tarik, akses jalan, dan suasana lokasi" class="ec-input w-full px-3.5 py-2.5 text-xs"></textarea>
+                    </div>
+
+                    <p id="form-feedback" role="status" aria-live="polite" class="text-xs text-[#15803d] font-medium min-h-[16px]"></p>
+
+                    <button type="submit" id="spot-submit-btn" class="ec-btn-primary w-full py-3 text-sm cursor-pointer">
+                        Ajukan ke Admin Platform
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Bookings Verification, Own Spots, Reviews -->
+            <div class="lg:col-span-7 space-y-8">
+                <!-- Incoming Bookings & Check-in Validation -->
+                <section id="bookings-section" class="ec-card p-6 scroll-mt-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#141c19]">Tamu &amp; verifikasi check-in</h2>
+                            <span class="text-xs text-[#66756e]">Hanya menampilkan pesanan untuk lokasi milik Anda</span>
+                        </div>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-1.5 flex-shrink-0" role="group" aria-label="Filter status tamu">
+                            <button type="button" data-owner-btab="all" onclick="setBookingTab('all')" class="owner-btab px-2.5 py-1 rounded-md text-xs font-semibold bg-[#144533] text-white cursor-pointer">Semua</button>
+                            <button type="button" data-owner-btab="ongoing" onclick="setBookingTab('ongoing')" class="owner-btab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] border border-[#14221c]/10 cursor-pointer">Ongoing</button>
+                            <button type="button" data-owner-btab="completed" onclick="setBookingTab('completed')" class="owner-btab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] border border-[#14221c]/10 cursor-pointer">Selesai</button>
+                            <button type="button" data-owner-btab="canceled" onclick="setBookingTab('canceled')" class="owner-btab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] border border-[#14221c]/10 cursor-pointer">Dibatalkan</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="owner-booking-search" class="visually-hidden">Cari kode booking atau nama tamu</label>
+                        <input type="search" id="owner-booking-search" placeholder="Cari kode booking (mis. ECO-90412) atau nama tamu..." class="ec-input w-full px-3.5 py-2 text-xs sm:text-sm">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-[#43514a]">
+                            <caption class="visually-hidden">Daftar tamu masuk lokasi mitra</caption>
+                            <thead class="text-xs text-[#66756e] bg-[#f7f9f8] border-b border-[#14221c]/10">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3 font-semibold">Kode &amp; tamu</th>
+                                    <th scope="col" class="px-4 py-3 font-semibold">Lokasi &amp; jadwal</th>
+                                    <th scope="col" class="px-4 py-3 font-semibold">Hak bersih mitra</th>
+                                    <th scope="col" class="px-4 py-3 font-semibold">Status</th>
+                                    <th scope="col" class="px-4 py-3 font-semibold text-right">Verifikasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="owner-bookings-tbody" class="divide-y divide-[#14221c]/10"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Own Spots Management -->
+                <section id="spots-section" class="ec-card p-6 scroll-mt-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#141c19]">Lokasi milik saya</h2>
+                            <span class="text-xs text-[#66756e]">Atur tarif, kuota harian, dan status buka/tutup sementara</span>
+                        </div>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-1.5 flex-shrink-0" role="group" aria-label="Filter status lokasi">
+                            <button type="button" data-spot-tab="all" onclick="setSpotTab('all')" class="spot-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-[#144533] text-white cursor-pointer">Semua</button>
+                            <button type="button" data-spot-tab="approved" onclick="setSpotTab('approved')" class="spot-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] border border-[#14221c]/10 cursor-pointer">Tayang</button>
+                            <button type="button" data-spot-tab="pending" onclick="setSpotTab('pending')" class="spot-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] border border-[#14221c]/10 cursor-pointer">Pending</button>
+                            <button type="button" data-spot-tab="rejected" onclick="setSpotTab('rejected')" class="spot-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] border border-[#14221c]/10 cursor-pointer">Ditolak</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="owner-spot-search" class="visually-hidden">Cari nama atau daerah lokasi</label>
+                        <input type="search" id="owner-spot-search" placeholder="Cari lokasi milik Anda..." class="ec-input w-full px-3.5 py-2 text-xs sm:text-sm">
+                    </div>
+
+                    <div id="owner-spots-list" class="space-y-3"></div>
+                    <div id="owner-spots-more" class="mt-4 text-center hidden">
+                        <button type="button" onclick="toggleShowAllSpots()" class="ec-btn-secondary px-4 py-2 text-xs cursor-pointer"></button>
+                    </div>
+                </section>
+
+                <!-- Guest Reviews & Direct Reply -->
+                <section id="reviews-section" class="ec-card p-6 scroll-mt-8">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#141c19]">Ulasan &amp; pertanyaan tamu</h2>
+                            <span class="text-xs text-[#66756e]">Balasan Anda tampil dengan lencana Pengelola Spot</span>
+                        </div>
+                    </div>
+                    <div id="owner-reviews-list" class="space-y-3"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const user = requireAuth('owner');
+        let bookingTab = 'all';
+        let spotTab = 'all';
+        let bookingQuery = '';
+        let spotQuery = '';
+        let showAllSpots = false;
+        let editingSpotId = null;
+
+        if (user) {
+            document.getElementById('owner-nav-name').innerText = user.businessName || user.name;
+            document.getElementById('owner-badge').innerText = user.businessName || 'Mitra Pemilik Camp';
+            document.getElementById('owner-subtitle').innerText = `Masuk sebagai ${user.name} · Kelola spot milik Anda, check-in tamu, dan balas ulasan.`;
+            renderOwnerDashboard();
+        }
+
+        document.getElementById('owner-booking-search').addEventListener('input', (e) => {
+            bookingQuery = e.target.value.toLowerCase().trim();
+            renderOwnerDashboard();
+        });
+
+        document.getElementById('owner-spot-search').addEventListener('input', (e) => {
+            spotQuery = e.target.value.toLowerCase().trim();
+            showAllSpots = false;
+            renderOwnerDashboard();
+        });
+
+        function setBookingTab(tab) {
+            bookingTab = tab;
+            document.querySelectorAll('.owner-btab').forEach(btn => {
+                const active = btn.getAttribute('data-owner-btab') === tab;
+                btn.className = active
+                    ? 'owner-btab px-2.5 py-1 rounded-md text-xs font-semibold bg-[#144533] text-white cursor-pointer'
+                    : 'owner-btab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] hover:text-[#141c19] border border-[#14221c]/10 cursor-pointer';
+            });
+            renderOwnerDashboard();
+        }
+
+        function setSpotTab(tab) {
+            spotTab = tab;
+            showAllSpots = false;
+            document.querySelectorAll('.spot-tab').forEach(btn => {
+                const active = btn.getAttribute('data-spot-tab') === tab;
+                btn.className = active
+                    ? 'spot-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-[#144533] text-white cursor-pointer'
+                    : 'spot-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#f4f7f5] text-[#43514a] hover:text-[#141c19] border border-[#14221c]/10 cursor-pointer';
+            });
+            renderOwnerDashboard();
+        }
+
+        window.toggleShowAllSpots = function() {
+            showAllSpots = !showAllSpots;
+            renderOwnerDashboard();
+        };
+
+        function getApprovalBadge(status) {
+            if (status === 'pending') {
+                return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#fffbeb] text-[#b45309] border border-[#fde68a]">Menunggu Admin</span>`;
+            }
+            if (status === 'rejected') {
+                return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]">Ditolak</span>`;
+            }
+            return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#ecfdf3] text-[#15803d] border border-[#bbf7d0]">Tayang</span>`;
+        }
+
+        function renderOwnerDashboard() {
+            const mySpots = getOwnerCampsites(user.id);
+            const myBookings = getOwnerBookings(user.id);
+            const mySpotIds = new Set(mySpots.map(s => Number(s.id)));
+
+            const validBookings = myBookings.filter(b => b.status !== 'Canceled');
+            const ongoingBookings = myBookings.filter(b => getBookingState(b).key === 'ongoing');
+            const checkedInCount = myBookings.filter(b => b.status === 'CheckedIn').length;
+
+            let grossTotal = 0;
+            let netTotal = 0;
+            validBookings.forEach(b => {
+                const br = getBookingRevenueBreakdown(b);
+                grossTotal += br.gross;
+                netTotal += br.ownerNet;
+            });
+
+            const approvedCount = mySpots.filter(s => !s.approvalStatus || s.approvalStatus === 'approved').length;
+            const pendingCount = mySpots.filter(s => s.approvalStatus === 'pending').length;
+
+            document.getElementById('stat-owner-net').innerText = formatIDR(netTotal);
+            document.getElementById('stat-owner-gross').innerText = `Bruto ${formatIDR(grossTotal)} (potong fee platform)`;
+            document.getElementById('stat-owner-bookings').innerText = myBookings.length;
+            document.getElementById('stat-owner-ongoing').innerText = `${ongoingBookings.length} ongoing · ${checkedInCount} check-in`;
+            document.getElementById('stat-owner-spots').innerText = mySpots.length;
+            document.getElementById('stat-owner-spots-meta').innerText = `${approvedCount} tayang · ${pendingCount} pending`;
+
+            const allReviews = JSON.parse(localStorage.getItem('ec_reviews')) || [];
+            const myReviews = allReviews
+                .filter(r => mySpotIds.has(Number(r.campsiteId)))
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            document.getElementById('stat-owner-reviews').innerText = myReviews.length;
+
+            // Render Owner Analytics Diagrams
+            renderMonthlyRevenueChart(document.getElementById('owner-revenue-chart'), myBookings, { mode: 'owner' });
+
+            const pitchCnt = mySpots.filter(c => (c.category || 'pitch') === 'pitch').length;
+            const glampCnt = mySpots.filter(c => c.category === 'glamping').length;
+            const vanCnt = mySpots.filter(c => c.category === 'campervan').length;
+            renderDonutBreakdownChart(document.getElementById('owner-category-donut'), [
+                { label: 'Kavling tenda', value: pitchCnt, color: '#144533' },
+                { label: 'Glamping', value: glampCnt, color: '#d97706' },
+                { label: 'Campervan', value: vanCnt, color: '#2b8a57' }
+            ], { centerValue: mySpots.length, centerLabel: 'Lokasi' });
+
+            const todayISO = toLocalISODate(new Date());
+            const totalDailyCap = mySpots.reduce((s, c) => s + (Number(c.capacityPerDay) || 8), 0);
+            const occupiedToday = mySpots.reduce((s, c) => {
+                const cap = Number(c.capacityPerDay) || 8;
+                const rem = getRemainingSlots(c.id, todayISO);
+                return s + Math.max(0, cap - rem);
+            }, 0);
+            const occPct = totalDailyCap > 0 ? Math.min(100, Math.round((occupiedToday / totalDailyCap) * 100)) : 0;
+            document.getElementById('owner-occupancy-box').innerHTML = `
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-[#141c19]">Okupansi slot hari ini (${todayISO})</span>
+                    <span class="font-mono tabular-nums text-[#144533] font-bold">${occupiedToday} / ${totalDailyCap} unit (${occPct}%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-[#eaf0ec] overflow-hidden">
+                    <div class="h-full rounded-full bg-[#144533] transition-all duration-300" style="width: ${Math.max(occPct, occupiedToday > 0 ? 4 : 0)}%"></div>
+                </div>
+            `;
+
+            // Render Bookings Table
+            const filteredBookings = myBookings.filter(b => {
+                if (bookingTab !== 'all' && getBookingState(b).key !== bookingTab) return false;
+                if (bookingQuery) {
+                    const hay = `${b.bookingCode || ''} ${b.userName || ''} ${b.campsite || ''}`.toLowerCase();
+                    if (!hay.includes(bookingQuery)) return false;
+                }
+                return true;
+            });
+
+            const tbody = document.getElementById('owner-bookings-tbody');
+            if (filteredBookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-[#66756e]">Belum ada pesanan untuk filter ini.</td></tr>`;
+            } else {
+                tbody.innerHTML = filteredBookings.map(b => {
+                    const state = getBookingState(b);
+                    const br = getBookingRevenueBreakdown(b);
+                    const code = b.bookingCode || ('ECO-' + b.id.toString().slice(-5));
+                    const statusClass = state.tone === 'danger'
+                        ? 'bg-[#fef2f2] text-[#b91c1c] border-[#fecaca]'
+                        : state.tone === 'amber'
+                            ? 'bg-[#fffbeb] text-[#b45309] border-[#fde68a]'
+                            : 'bg-[#ecfdf3] text-[#15803d] border-[#bbf7d0]';
+
+                    let actionHtml = `<span class="text-[#66756e]">-</span>`;
+                    if (state.key === 'ongoing') {
+                        if (b.status === 'CheckedIn') {
+                            actionHtml = `<button type="button" onclick="updateGuestStatus(${b.id}, 'Completed')" class="ec-btn-secondary px-2.5 py-1 text-xs whitespace-nowrap cursor-pointer">Check-out</button>`;
+                        } else {
+                            actionHtml = `<button type="button" onclick="updateGuestStatus(${b.id}, 'CheckedIn')" class="ec-btn-primary px-2.5 py-1 text-xs whitespace-nowrap cursor-pointer">Konfirmasi check-in</button>`;
+                        }
+                    }
+
+                    return `
+                        <tr class="hover:bg-[#f7f9f8] transition-colors">
+                            <td class="px-4 py-3">
+                                <span class="font-mono font-semibold tabular-nums text-[#b45309] block whitespace-nowrap">${escapeHtml(code)}</span>
+                                <span class="font-semibold text-[#141c19]">${escapeHtml(b.userName || 'Tamu')}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="text-[#141c19] font-semibold block">${escapeHtml(b.campsite)}</span>
+                                <span class="text-[#66756e] text-xs tabular-nums">${b.checkIn} s/d ${b.checkOut} (${getBookingNights(b)} mlm)</span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="font-mono tabular-nums font-bold text-[#15803d] block">${formatIDR(br.ownerNet)}</span>
+                                <span class="text-[11px] font-mono tabular-nums text-[#66756e]">Bruto ${formatIDR(br.gross)}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap ${statusClass}">${state.label}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right">${actionHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Render Own Spots
+            const filteredSpots = mySpots.filter(c => {
+                const st = c.approvalStatus || 'approved';
+                if (spotTab !== 'all' && st !== spotTab) return false;
+                if (spotQuery) {
+                    const hay = `${c.title} ${c.location} ${c.city || ''} ${c.province || ''}`.toLowerCase();
+                    if (!hay.includes(spotQuery)) return false;
+                }
+                return true;
+            });
+
+            const list = document.getElementById('owner-spots-list');
+            const moreWrap = document.getElementById('owner-spots-more');
+            const visibleSpots = showAllSpots ? filteredSpots : filteredSpots.slice(0, 8);
+
+            if (filteredSpots.length === 0) {
+                list.innerHTML = `<div class="p-6 rounded-xl bg-[#f7f9f8] border border-[#14221c]/10 text-center text-sm text-[#66756e]">Belum ada lokasi yang sesuai. Gunakan formulir di samping untuk mengajukan lokasi baru.</div>`;
+                moreWrap.classList.add('hidden');
+            } else {
+                list.innerHTML = visibleSpots.map(c => {
+                    const st = c.approvalStatus || 'approved';
+                    const isOpen = c.isOpen !== false;
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[#f7f9f8] rounded-xl border border-[#14221c]/10">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${c.image}" alt="${escapeHtml(c.title)}" class="w-12 h-12 object-cover rounded-lg border border-[#14221c]/10 flex-shrink-0">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <h3 class="font-semibold text-[#141c19] text-sm truncate">${escapeHtml(c.title)}</h3>
+                                        ${getApprovalBadge(st)}
+                                        ${!isOpen ? `<span class="px-2 py-0.5 rounded text-[11px] bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]">Tutup sementara</span>` : ''}
+                                    </div>
+                                    <p class="text-[#66756e] text-xs mt-0.5 font-mono tabular-nums truncate">${escapeHtml(c.location)} · <span class="text-[#144533] font-semibold">${formatIDR(c.price)}</span>/mlm · Kuota ${c.capacityPerDay || 8}/hari</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+                                <button type="button" onclick="toggleSpotOpen(${c.id})" class="ec-btn-secondary h-[30px] inline-flex items-center px-2.5 text-xs cursor-pointer">${isOpen ? 'Tutup sementara' : 'Buka lagi'}</button>
+                                <button type="button" onclick="startEditSpot(${c.id})" class="ec-btn-secondary h-[30px] inline-flex items-center px-2.5 text-xs cursor-pointer">Edit</button>
+                                <a href="detail.html?id=${c.id}" class="ec-btn-secondary h-[30px] inline-flex items-center px-2.5 text-xs">Lihat</a>
+                                <button type="button" onclick="deleteOwnerSpot(${c.id})" class="ec-btn-danger h-[30px] inline-flex items-center px-2.5 text-xs cursor-pointer">Hapus</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (filteredSpots.length > 8) {
+                    moreWrap.classList.remove('hidden');
+                    moreWrap.querySelector('button').textContent = showAllSpots
+                        ? 'Tampilkan lebih ringkas'
+                        : `Tampilkan semua (${filteredSpots.length} lokasi)`;
+                } else {
+                    moreWrap.classList.add('hidden');
+                }
+            }
+
+            // Render Reviews on Own Spots
+            const reviewsList = document.getElementById('owner-reviews-list');
+            if (myReviews.length === 0) {
+                reviewsList.innerHTML = `<div class="p-6 rounded-xl bg-[#f7f9f8] border border-[#14221c]/10 text-center text-sm text-[#66756e]">Belum ada ulasan tamu di lokasi milik Anda.</div>`;
+            } else {
+                reviewsList.innerHTML = myReviews.slice(0, 6).map(r => {
+                    const camp = mySpots.find(s => Number(s.id) === Number(r.campsiteId));
+                    const replies = Array.isArray(r.replies) ? r.replies : [];
+                    return `
+                        <article class="p-4 rounded-xl bg-[#f7f9f8] border border-[#14221c]/10 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <a href="detail.html?id=${r.campsiteId}" class="text-xs font-semibold text-[#144533] hover:underline">${escapeHtml(camp ? camp.title : 'Lokasi #' + r.campsiteId)}</a>
+                                    <div class="text-sm font-semibold text-[#141c19]">${escapeHtml(r.userName)} · <span class="text-xs font-mono text-[#d97706]">★ ${r.rating}/5</span></div>
+                                </div>
+                                <span class="text-xs text-[#66756e] tabular-nums">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-[#43514a]">${escapeHtml(r.comment)}</p>
+                            ${replies.length > 0 ? `
+                                <div class="pl-3 border-l-2 border-[#14221c]/15 space-y-1.5">
+                                    ${replies.map(rp => `
+                                        <div class="text-xs text-[#43514a]">
+                                            <span class="font-semibold text-[#141c19]">${escapeHtml(rp.userName)}</span>: ${escapeHtml(rp.text)}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            <form onsubmit="submitOwnerReply(event, ${r.id})" class="flex items-center gap-2 pt-1">
+                                <label for="owner-reply-${r.id}" class="visually-hidden">Balas ulasan ${escapeHtml(r.userName)}</label>
+                                <input id="owner-reply-${r.id}" type="text" required minlength="2" placeholder="Balas ulasan ini sebagai Pengelola Spot..." class="ec-input flex-1 px-3 py-1.5 text-xs">
+                                <button type="submit" class="ec-btn-primary px-3 py-1.5 text-xs cursor-pointer">Balas</button>
+                            </form>
+                        </article>
+                    `;
+                }).join('');
+            }
+        }
+
+        window.updateGuestStatus = function(bookingId, newStatus) {
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const mySpotIds = new Set(getOwnerCampsites(user.id).map(s => Number(s.id)));
+            const idx = bookings.findIndex(b => Number(b.id) === Number(bookingId));
+            if (idx === -1) return;
+            if (!mySpotIds.has(Number(bookings[idx].campsiteId)) && Number(bookings[idx].ownerId) !== Number(user.id)) return;
+            bookings[idx].status = newStatus;
+            if (newStatus === 'CheckedIn') bookings[idx].checkedInAt = new Date().toISOString();
+            if (newStatus === 'Completed') bookings[idx].checkedOutAt = new Date().toISOString();
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            renderOwnerDashboard();
+        };
+
+        window.toggleSpotOpen = function(campId) {
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            const idx = campsites.findIndex(c => Number(c.id) === Number(campId) && Number(c.ownerId) === Number(user.id));
+            if (idx === -1) return;
+            campsites[idx].isOpen = campsites[idx].isOpen === false;
+            localStorage.setItem('campsites', JSON.stringify(campsites));
+            renderOwnerDashboard();
+        };
+
+        window.startEditSpot = function(campId) {
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            const camp = campsites.find(c => Number(c.id) === Number(campId) && Number(c.ownerId) === Number(user.id));
+            if (!camp) return;
+
+            editingSpotId = camp.id;
+            document.getElementById('camp-title').value = camp.title;
+            document.getElementById('camp-category').value = camp.category || 'pitch';
+            document.getElementById('camp-capacity').value = camp.capacityPerDay || 8;
+            document.getElementById('camp-province').value = camp.province || 'Jawa Barat';
+            document.getElementById('camp-city').value = camp.city || '';
+            document.getElementById('camp-price').value = camp.price;
+            document.getElementById('camp-location').value = camp.location || '';
+            document.getElementById('camp-image').value = camp.image || '';
+            document.getElementById('camp-facilities').value = (camp.facilities || []).join(', ');
+            document.getElementById('camp-desc').value = camp.desc || '';
+
+            document.getElementById('form-heading').textContent = 'Edit lokasi saya';
+            document.getElementById('form-sub').textContent = 'Perubahan tarif, kuota, dan fasilitas langsung diperbarui untuk lokasi Anda.';
+            document.getElementById('spot-submit-btn').textContent = 'Simpan perubahan lokasi';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('spot-form-card').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.cancelEditSpot = function() {
+            editingSpotId = null;
+            document.getElementById('owner-spot-form').reset();
+            document.getElementById('form-heading').textContent = 'Ajukan lokasi camp baru';
+            document.getElementById('form-sub').textContent = 'Lokasi baru akan ditinjau Admin Platform sebelum tayang ke publik.';
+            document.getElementById('spot-submit-btn').textContent = 'Ajukan ke Admin Platform';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('form-feedback').textContent = '';
+        };
+
+        window.deleteOwnerSpot = function(campId) {
+            if (!confirm('Hapus lokasi milik Anda ini?')) return;
+            let campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            campsites = campsites.filter(c => !(Number(c.id) === Number(campId) && Number(c.ownerId) === Number(user.id)));
+            localStorage.setItem('campsites', JSON.stringify(campsites));
+            if (editingSpotId === campId) cancelEditSpot();
+            renderOwnerDashboard();
+        };
+
+        window.submitOwnerReply = function(e, reviewId) {
+            e.preventDefault();
+            const input = document.getElementById(`owner-reply-${reviewId}`);
+            if (!input) return;
+            const res = addReviewReply({ reviewId, text: input.value });
+            if (res.ok) renderOwnerDashboard();
+        };
+
+        document.getElementById('owner-spot-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const campsites = JSON.parse(localStorage.getItem('campsites')) || [];
+            const rawFacilities = document.getElementById('camp-facilities').value;
+            const facilitiesArray = rawFacilities.split(',').map(s => s.trim()).filter(Boolean);
+            const province = document.getElementById('camp-province').value;
+            const city = document.getElementById('camp-city').value.trim();
+            const area = document.getElementById('camp-location').value.trim();
+            const fullLocation = city && !area.toLowerCase().includes(city.toLowerCase()) ? `${area}, ${city}` : area;
+            const fb = document.getElementById('form-feedback');
+
+            if (editingSpotId) {
+                const idx = campsites.findIndex(c => Number(c.id) === Number(editingSpotId) && Number(c.ownerId) === Number(user.id));
+                if (idx !== -1) {
+                    campsites[idx] = {
+                        ...campsites[idx],
+                        title: document.getElementById('camp-title').value.trim(),
+                        category: document.getElementById('camp-category').value,
+                        province,
+                        city,
+                        location: fullLocation,
+                        price: parseInt(document.getElementById('camp-price').value, 10),
+                        capacityPerDay: parseInt(document.getElementById('camp-capacity').value, 10) || 8,
+                        image: document.getElementById('camp-image').value.trim(),
+                        facilities: facilitiesArray.length > 0 ? facilitiesArray : ["Toilet Bersih", "Sumber Air"],
+                        desc: document.getElementById('camp-desc').value.trim()
+                    };
+                    localStorage.setItem('campsites', JSON.stringify(campsites));
+                    cancelEditSpot();
+                    fb.textContent = 'Perubahan lokasi berhasil disimpan.';
+                    renderOwnerDashboard();
+                    return;
+                }
+            }
+
+            const newCamp = {
+                id: Date.now(),
+                title: document.getElementById('camp-title').value.trim(),
+                category: document.getElementById('camp-category').value,
+                province,
+                city,
+                location: fullLocation,
+                price: parseInt(document.getElementById('camp-price').value, 10),
+                capacityPerDay: parseInt(document.getElementById('camp-capacity').value, 10) || 8,
+                image: document.getElementById('camp-image').value.trim(),
+                facilities: facilitiesArray.length > 0 ? facilitiesArray : ["Toilet Bersih", "Sumber Air"],
+                desc: document.getElementById('camp-desc').value.trim(),
+                rating: 4.8,
+                reviewsCount: 1,
+                ownerId: user.id,
+                ownerName: user.businessName || user.name,
+                approvalStatus: 'pending',
+                isOpen: true
+            };
+
+            campsites.unshift(newCamp);
+            localStorage.setItem('campsites', JSON.stringify(campsites));
+            e.target.reset();
+            fb.textContent = 'Pengajuan lokasi disimpan dengan status Menunggu Verifikasi Admin.';
+            renderOwnerDashboard();
+        });
+    </script>
+</body>
+</html>

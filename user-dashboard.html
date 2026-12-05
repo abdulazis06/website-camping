@@ -3,117 +3,211 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Pengguna - EcoCamp</title>
+    <meta name="color-scheme" content="light">
+    <title>Pesanan Saya - EcoCamp</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="sidebar-boot.js"></script>
+    <script src="campsites-data.js"></script>
+    <script src="app.js"></script>
+    <script src="sidebar.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>.glass-nav { background: rgba(20, 20, 15, 0.85); backdrop-filter: blur(12px); }</style>
+    <link rel="stylesheet" href="theme.css">
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-500 selection:text-stone-950">
+<body class="antialiased selection:bg-[#144533] selection:text-white">
 
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-stone-800/60">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="index.html" class="text-2xl font-bold text-amber-400 flex items-center gap-2">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <nav class="fixed top-0 left-0 right-0 z-50 ec-nav">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-lg font-bold text-[#141c19] flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#144533" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>
                 EcoCamp
             </a>
-            <div class="flex items-center gap-4">
-                <a href="campsites.html" class="text-stone-300 hover:text-amber-400 text-sm font-medium transition-colors hidden sm:inline-block">Cari Lokasi</a>
-                <span id="user-greeting" class="text-stone-300 font-medium text-sm"></span>
-                <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-500/10 text-red-400 text-sm font-semibold border border-red-500/20 hover:bg-red-500/20 transition-all cursor-pointer">Keluar</button>
+            <div class="flex items-center gap-3 text-sm">
+                <a href="campsites.html" class="text-[#43514a] hover:text-[#141c19] transition-colors hidden sm:inline-block">Cari lokasi</a>
+                <a href="profile.html" id="user-greeting" class="ec-btn-secondary px-3 py-1.5 text-sm">Profil</a>
+                <button type="button" onclick="logoutUser()" class="ec-btn-danger px-3.5 py-1.5 text-sm cursor-pointer">Keluar</button>
             </div>
         </div>
     </nav>
 
-    <main class="pt-32 pb-24 max-w-5xl mx-auto px-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <main class="pt-8 pb-20 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 ec-enter">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-3xl font-extrabold text-white">Riwayat Pemesanan Camping</h1>
-                <p class="text-stone-400 text-sm mt-1">Daftar booking aktif, jadwal kunjungan, dan struk digital resmi Anda.</p>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#141c19]">Riwayat pemesanan</h1>
+                <p class="text-[#66756e] text-sm mt-1">Pantau pesanan yang sedang berlangsung, sudah selesai, atau dibatalkan.</p>
             </div>
-            <a href="campsites.html" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-all shadow-md self-start sm:self-auto">
-                + Pesan Spot Baru
-            </a>
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <a href="profile.html" class="ec-btn-secondary px-4 py-2.5 text-sm">
+                    Profil saya
+                </a>
+                <a href="campsites.html" class="ec-btn-primary px-4 py-2.5 text-sm">
+                    + Pesan spot baru
+                </a>
+            </div>
+        </div>
+
+        <!-- Lifecycle Status Filter Tabs -->
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter status pesanan">
+            <button type="button" data-tab="all" role="tab" onclick="setBookingTab('all')" class="booking-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors bg-[#144533] text-white cursor-pointer">
+                Semua (<span id="tab-count-all" class="font-mono tabular-nums">0</span>)
+            </button>
+            <button type="button" data-tab="ongoing" role="tab" onclick="setBookingTab('ongoing')" class="booking-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-white text-[#43514a] border border-[#14221c]/15 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-[#d97706]" aria-hidden="true"></span>
+                Sedang ongoing (<span id="tab-count-ongoing" class="font-mono tabular-nums">0</span>)
+            </button>
+            <button type="button" data-tab="completed" role="tab" onclick="setBookingTab('completed')" class="booking-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-white text-[#43514a] border border-[#14221c]/15 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-[#15803d]" aria-hidden="true"></span>
+                Sudah selesai (<span id="tab-count-completed" class="font-mono tabular-nums">0</span>)
+            </button>
+            <button type="button" data-tab="canceled" role="tab" onclick="setBookingTab('canceled')" class="booking-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-white text-[#43514a] border border-[#14221c]/15 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-[#b91c1c]" aria-hidden="true"></span>
+                Dibatalkan (<span id="tab-count-canceled" class="font-mono tabular-nums">0</span>)
+            </button>
         </div>
 
         <div id="booking-list" class="space-y-4"></div>
     </main>
 
-    <script src="app.js"></script>
     <script>
         const user = requireAuth('user');
+        let currentTab = 'all';
+
+        const urlTab = new URLSearchParams(window.location.search).get('tab');
+        if (urlTab && ['all', 'ongoing', 'completed', 'canceled'].includes(urlTab)) {
+            currentTab = urlTab;
+        }
+
         if (user) {
-            document.getElementById('user-greeting').innerText = `Halo, ${user.name}`;
+            document.getElementById('user-greeting').innerText = user.name;
+            setBookingTab(currentTab);
+        }
+
+        function setBookingTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.booking-tab').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tab;
+                btn.setAttribute('aria-selected', String(active));
+                if (active) {
+                    btn.className = 'booking-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors bg-[#144533] text-white cursor-pointer';
+                } else {
+                    btn.className = 'booking-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-white text-[#43514a] hover:text-[#141c19] border border-[#14221c]/15 cursor-pointer';
+                }
+            });
             renderBookings();
+        }
+
+        function badgeForState(state) {
+            if (state.tone === 'amber') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#fffbeb] text-[#b45309] border border-[#fde68a]"><span class="w-1.5 h-1.5 rounded-full bg-[#d97706]" aria-hidden="true"></span>${state.label}</span>`;
+            }
+            if (state.tone === 'positive') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#ecfdf3] text-[#15803d] border border-[#bbf7d0]"><span class="w-1.5 h-1.5 rounded-full bg-[#15803d]" aria-hidden="true"></span>${state.label}</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]"><span class="w-1.5 h-1.5 rounded-full bg-[#b91c1c]" aria-hidden="true"></span>${state.label}</span>`;
         }
 
         function renderBookings() {
             const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
             const userBookings = bookings.filter(b => b.userId === user.id || b.userName === user.name);
+
+            const counts = { all: userBookings.length, ongoing: 0, completed: 0, canceled: 0 };
+            userBookings.forEach(b => {
+                const st = getBookingState(b).key;
+                if (counts[st] !== undefined) counts[st]++;
+            });
+
+            document.getElementById('tab-count-all').textContent = counts.all;
+            document.getElementById('tab-count-ongoing').textContent = counts.ongoing;
+            document.getElementById('tab-count-completed').textContent = counts.completed;
+            document.getElementById('tab-count-canceled').textContent = counts.canceled;
+
+            const filtered = currentTab === 'all'
+                ? userBookings
+                : userBookings.filter(b => getBookingState(b).key === currentTab);
+
             const list = document.getElementById('booking-list');
 
-            if (userBookings.length === 0) {
+            if (filtered.length === 0) {
+                const emptyLabel = currentTab === 'all'
+                    ? 'Belum ada riwayat pemesanan'
+                    : currentTab === 'ongoing'
+                        ? 'Tidak ada pesanan yang sedang ongoing'
+                        : currentTab === 'completed'
+                            ? 'Belum ada pesanan yang selesai'
+                            : 'Tidak ada pesanan yang dibatalkan';
+
                 list.innerHTML = `
-                    <div class="bg-stone-900 border border-stone-800 rounded-3xl p-12 text-center">
-                        <div class="text-4xl mb-3">🏕️</div>
-                        <h3 class="text-lg font-bold text-white mb-2">Belum Ada Riwayat Pemesanan</h3>
-                        <p class="text-stone-400 text-sm max-w-md mx-auto mb-6">Anda belum pernah memesan spot camping atau glamping di EcoCamp. Jelajahi katalog dan pesan sekarang!</p>
-                        <a href="campsites.html" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition-all inline-block shadow-lg shadow-amber-950/40">
-                            Jelajahi Lokasi Camping
+                    <div class="ec-card p-10 text-center">
+                        <div class="w-12 h-12 rounded-xl bg-[#eaf0ec] border border-[#144533]/15 text-[#144533] flex items-center justify-center mx-auto mb-4">
+                            ${getIconSvg('tent', 22)}
+                        </div>
+                        <h2 class="text-lg font-semibold text-[#141c19] mb-1.5">${emptyLabel}</h2>
+                        <p class="text-[#66756e] text-sm max-w-md mx-auto mb-6">Jelajahi katalog lokasi camping Pulau Jawa untuk membuat reservasi baru.</p>
+                        <a href="campsites.html" class="ec-btn-primary px-5 py-2.5 text-sm inline-block">
+                            Jelajahi lokasi camping
                         </a>
                     </div>
                 `;
                 return;
             }
 
-            list.innerHTML = userBookings.map(b => {
-                const isCanceled = b.status === 'Canceled';
-                const statusBadge = isCanceled
-                    ? `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30">Dibatalkan</span>`
-                    : `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Terkonfirmasi</span>`;
-
+            list.innerHTML = filtered.map(b => {
+                const state = getBookingState(b);
+                const statusBadge = badgeForState(state);
                 const bookingCode = b.bookingCode || ('#ECO-' + b.id.toString().slice(-5));
                 const checkInFormatted = new Date(b.checkIn).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
                 const checkOutFormatted = new Date(b.checkOut).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
+                const nights = typeof getBookingNights === 'function' ? getBookingNights(b) : (b.nights || 1);
+                const br = typeof getBookingRevenueBreakdown === 'function' ? getBookingRevenueBreakdown(b) : { gross: b.total || 0 };
+
                 return `
-                    <div class="bg-stone-900 border border-stone-800 rounded-3xl p-6 transition-all hover:border-stone-700 space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-800/80 pb-4">
+                    <article class="ec-card p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#14221c]/10 pb-4">
                             <div>
-                                <span class="text-xs font-mono text-amber-400">${bookingCode}</span>
-                                <h3 class="text-xl font-bold text-white mt-0.5">${b.campsite}</h3>
-                                <p class="text-stone-400 text-xs">${b.location || 'EcoCamp Area'}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-mono font-semibold tabular-nums text-[#b45309]">${bookingCode}</span>
+                                    <span class="text-xs text-[#66756e]">- ${state.detail}</span>
+                                </div>
+                                <h2 class="text-lg font-bold text-[#141c19] mt-0.5">${b.campsite}</h2>
+                                <p class="text-[#66756e] text-xs">${b.location || 'EcoCamp Area'}</p>
                             </div>
                             <div class="flex items-center gap-3">
                                 ${statusBadge}
-                                <span class="text-lg font-extrabold text-amber-400">${formatIDR(b.total)}</span>
+                                <span class="text-base font-bold font-mono tabular-nums text-[#144533]">${formatIDR(br.gross)}</span>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-stone-400">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                             <div>
-                                <span class="text-stone-500 block">Jadwal Camping:</span>
-                                <span class="text-stone-200 font-medium">${checkInFormatted} — ${checkOutFormatted} (${b.nights} malam)</span>
+                                <span class="text-[#66756e] block mb-0.5">Jadwal camping</span>
+                                <span class="text-[#141c19] font-medium tabular-nums">${checkInFormatted} - ${checkOutFormatted} (${nights} malam)</span>
                             </div>
                             <div>
-                                <span class="text-stone-500 block">Metode Pembayaran:</span>
-                                <span class="text-stone-200 font-medium">${(b.paymentMethod || 'qris').toUpperCase()}</span>
+                                <span class="text-[#66756e] block mb-0.5">Metode pembayaran</span>
+                                <span class="text-[#141c19] font-medium font-mono">${(b.paymentMethod || 'qris').toUpperCase()}</span>
                             </div>
                             <div>
-                                <span class="text-stone-500 block">Add-on Perlengkapan:</span>
-                                <span class="text-stone-200 font-medium">${b.addOns && b.addOns.length > 0 ? b.addOns.map(a => `${a.name} (${a.qty})`).join(', ') : 'Tanpa alat tambahan'}</span>
+                                <span class="text-[#66756e] block mb-0.5">Add-on perlengkapan</span>
+                                <span class="text-[#141c19]">${b.addOns && b.addOns.length > 0 ? b.addOns.map(a => `${a.name} (${a.qty})`).join(', ') : 'Tanpa alat tambahan'}</span>
                             </div>
                         </div>
 
-                        <div class="pt-2 flex items-center justify-end gap-3">
-                            <button onclick="viewReceipt(${b.id})" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 transition-all cursor-pointer">
-                                📄 Lihat Struk
+                        <div class="pt-1 flex flex-wrap items-center justify-end gap-2.5">
+                            <button type="button" onclick="viewReceipt(${b.id})" class="ec-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs cursor-pointer">
+                                ${getIconSvg('receipt', 14)}
+                                Lihat struk
                             </button>
-                            ${!isCanceled ? `
-                                <button onclick="cancelBooking(${b.id})" class="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-all cursor-pointer">
-                                    Batalkan
+                            ${state.key === 'ongoing' ? `
+                                <button type="button" onclick="cancelBooking(${b.id})" class="ec-btn-danger px-3.5 py-2 text-xs cursor-pointer">
+                                    Batalkan pesanan
                                 </button>
-                            ` : ''}
+                            ` : `
+                                <a href="detail.html?id=${b.campsiteId}" class="ec-btn-primary px-3.5 py-2 text-xs">
+                                    Pesan lagi
+                                </a>
+                            `}
                         </div>
-                    </div>
+                    </article>
                 `;
             }).join('');
         }
@@ -135,7 +229,6 @@
                 bookings[bookingIndex].status = 'Canceled';
                 localStorage.setItem('bookings', JSON.stringify(bookings));
                 renderBookings();
-                alert('Pesanan berhasil dibatalkan. Kuota slot camping telah dikembalikan.');
             }
         };
     </script>
